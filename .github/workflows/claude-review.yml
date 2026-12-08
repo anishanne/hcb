@@ -15,10 +15,6 @@ on:
 # Least-privilege default; each job grants only what it needs.
 permissions: {}
 
-concurrency:
-  group: claude-pr-review-${{ github.event.issue.number || github.event.pull_request.number || inputs.pr_number }}
-  cancel-in-progress: true
-
 jobs:
   # Automatically clear "passed claude review" whenever new commits are pushed
   # so a maintainer never sees a stale passing label from an older commit.
@@ -42,6 +38,9 @@ jobs:
   # deterministically applies/removes the "passed claude review" label.
   claude_review:
     name: Claude PR Review
+    concurrency:
+      group: claude-pr-review-${{ github.event.issue.number || github.event.pull_request.number || inputs.pr_number }}
+      cancel-in-progress: true
     if: |
       (
         github.event_name == 'issue_comment' &&
