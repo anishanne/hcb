@@ -152,7 +152,9 @@ class Event < ApplicationRecord
   # in order from self->parent->grandparent->...
   # We guarantee this order using SEARCH BREADTH FIRST https://www.postgresql.org/docs/current/queries-with.html#QUERIES-WITH-SEARCH
   def ancestor_ids
-    [id] + Event.connection.execute(<<-SQL).map { |row| row["id"] }
+    return [id] if parent_id.nil?
+
+    [id] + Event.connection.select_values(<<-SQL)
       WITH RECURSIVE parent_events AS (
         SELECT id, parent_id
         FROM events
