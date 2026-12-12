@@ -69,7 +69,7 @@ module ApplicationHelper
     unit = opts[:unit] || "$"
     trunc = opts[:trunc] || false
 
-    # amount is an integer number of cents
+    # amount is an integer number of cents (Money is converted above)
     num = BigDecimal((amount || 0).to_s) / 100
     if trunc
       if num >= 1_000_000
