@@ -69,7 +69,7 @@ module ApplicationHelper
     unit = opts[:unit] || "$"
     trunc = opts[:trunc] || false
 
-    num = BigDecimal((amount || 0).to_s) / 100
+    num = BigDecimal((amount || 0).to_s) / 1000
     if trunc
       if num >= 1_000_000
         "#{number_to_currency(num / 1_000_000, precision: 1, unit:)}m"
