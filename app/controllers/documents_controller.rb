@@ -2,7 +2,9 @@
 
 class DocumentsController < ApplicationController
   include SetEvent
+  include Admin::Shell
 
+  admin_shell only: :common_index
   before_action :set_event, only: [:index, :new, :fiscal_sponsorship_letter, :verification_letter], if: -> { params[:id] || params[:event_id] }
   before_action :set_document, except: [:common_index, :index, :new, :create, :fiscal_sponsorship_letter, :verification_letter]
   skip_after_action :verify_authorized, only: [:index]
@@ -26,6 +28,9 @@ class DocumentsController < ApplicationController
     # all events
     @document = Document.new(event: @event.presence)
     authorize @document
+
+    # Also loaded into the modal on the common documents list, which takes the form's frame from the page
+    render :admin_new, layout: "admin" if @document.common?
   end
 
   def create
@@ -37,7 +42,11 @@ class DocumentsController < ApplicationController
       flash[:success] = "Document successfully added"
       redirect_to @document
     else
-      render :new, status: :unprocessable_content
+      if @document.common?
+        render :admin_new, layout: "admin", status: :unprocessable_content
+      else
+        render :new, status: :unprocessable_content
+      end
     end
   end
 
@@ -50,10 +59,21 @@ class DocumentsController < ApplicationController
     end
 
     authorize @document
+
+    return unless @document.common?
+
+    # The common documents grid opens a document in a popover.
+    if params[:frame].present? && turbo_frame_request?
+      render :frame, layout: false
+    else
+      render :admin_show, layout: "admin"
+    end
   end
 
   def edit
     authorize @document
+
+    render :admin_edit, layout: "admin" if @document.common?
   end
 
   def update
@@ -63,6 +83,8 @@ class DocumentsController < ApplicationController
     if @document.save
       flash[:success] = "Document successfully updated"
       redirect_to @document
+    elsif @document.common?
+      render :admin_edit, layout: "admin", status: :unprocessable_content
     else
       render :edit, status: :unprocessable_content
     end

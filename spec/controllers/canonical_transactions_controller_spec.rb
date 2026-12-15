@@ -35,4 +35,23 @@ RSpec.describe CanonicalTransactionsController do
 
     expect(ct.reload.category).to be_nil
   end
+
+  describe "the admin flash turbo stream" do
+    render_views
+
+    let(:admin) { create(:user, :make_admin) }
+    let(:ct) { create(:canonical_transaction) }
+
+    before { create_session(admin, verified: true) }
+
+    def set_category_from_admin
+      post(:set_category, params: { id: ct.id, context: "admin", canonical_transaction: { category_slug: "rent" } }, format: :turbo_stream)
+    end
+
+    it "renders the admin flash" do
+      set_category_from_admin
+
+      expect(response.body).to include("flash--toast")
+    end
+  end
 end

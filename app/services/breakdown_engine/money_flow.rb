@@ -24,6 +24,7 @@ module BreakdownEngine
     }.freeze
 
     UNCATEGORIZED = "Uncategorized"
+    INTERNAL_TRANSFER_SLUG = "internal-transfer"
     BALANCE = "Balance"
     # Breaking more sources and categories out keeps each "Other" node's
     # breakdown short enough to read in its tooltip
@@ -56,7 +57,7 @@ module BreakdownEngine
       end
       expenses = consolidate(cents_by_category, other_label: "Other spending")
 
-      totals = gross_totals
+      totals = { money_in_cents:, money_out_cents: }
 
       return { nodes: [], links: [], **totals } if income.empty? && expenses.empty?
 
@@ -64,7 +65,7 @@ module BreakdownEngine
       income[BALANCE] = -difference if difference.negative?
       expenses[BALANCE] = difference if difference.positive?
 
-      build_graph(income, expenses).merge(totals)
+      build_graph(income, expenses, internal_transfer_destinations(expenses)).merge(totals)
     end
 
     private
@@ -87,30 +88,73 @@ module BreakdownEngine
       items(*conditions).where("ledger_items.amount_cents < 0")
     end
 
-    def gross_totals
-      { money_in_cents: money_in.sum(:amount_cents), money_out_cents: -money_out.sum(:amount_cents) }
+    def money_in_cents
+      @money_in_cents ||= income_totals.values.sum
+    end
+
+    def money_out_cents
+      @money_out_cents ||= -money_out.sum(:amount_cents)
     end
 
     def income_totals
-      money_in.group(:linked_object_type).sum(:amount_cents)
+      @income_totals ||= money_in.group(:linked_object_type).sum(:amount_cents)
     end
 
-    # One ledger query per category, matching the ledger page's category
-    # filter, so this breakdown shows the same items each filter does. An item
-    # matches a category on either its settled or its pending transactions, so
-    # one whose two transactions disagree counts under both. Whatever the
-    # categories don't account for is uncategorized.
+    # Matches the ledger page's category filter, so this breakdown shows the
+    # same items each filter does. An item matches a category on either its
+    # settled or its pending transactions, so one whose two transactions
+    # disagree counts under both; UNION counts it once per category however
+    # many of its transactions carry it. Whatever the categories don't account
+    # for is uncategorized.
     def expense_totals
-      categorized = TransactionCategory.pluck(:slug).index_with do |slug|
-        -money_out({ category: slug }).sum(:amount_cents)
-      end.select { |_, cents| cents.positive? }
+      item_ids = money_out.select(:id)
+      settled = CanonicalTransaction.joins(:category).where(ledger_item_id: item_ids).select(:ledger_item_id, "transaction_categories.slug")
+      pending = CanonicalPendingTransaction.joins(:category).where(ledger_item_id: item_ids).select(:ledger_item_id, "transaction_categories.slug")
 
-      uncategorized = -money_out.sum(:amount_cents) - categorized.values.sum
+      categorized = money_out
+                    .joins("INNER JOIN (#{settled.to_sql} UNION #{pending.to_sql}) item_categories ON item_categories.ledger_item_id = ledger_items.id")
+                    .group("item_categories.slug")
+                    .sum(:amount_cents)
+                    .transform_values(&:-@)
+                    .select { |_, cents| cents.positive? }
+
+      uncategorized = money_out_cents - categorized.values.sum
       categorized[nil] = uncategorized if uncategorized.positive?
       categorized
     end
 
-    def build_graph(income, expenses)
+    # Where the money in the internal transfer category went, by destination
+    # organization, for a further level to the right of that category. Empty
+    # when the category doesn't have a node of its own.
+    #
+    # A destination is only named if it's transparent. The rest, along with
+    # items in the category that aren't transfers to another organization, go
+    # under Other organizations without being listed.
+    def internal_transfer_destinations(expenses)
+      label = TransactionCategory::Definition::ALL.fetch(INTERNAL_TRANSFER_SLUG).label
+      total_cents = expenses[label]
+      return {} unless total_cents
+
+      shown_name = Arel.sql("CASE WHEN events.is_public AND events.hidden_at IS NULL THEN events.name END")
+
+      cents_by_destination = Hash.new(0)
+      money_out({ category: INTERNAL_TRANSFER_SLUG })
+        .where(linked_object_type: "Disbursement::Outgoing")
+        .joins("INNER JOIN disbursements ON disbursements.id = ledger_items.linked_object_id")
+        .joins("INNER JOIN events ON events.id = disbursements.event_id")
+        .group(shown_name)
+        .sum("ledger_items.amount_cents")
+        .each { |name, amount_cents| cents_by_destination[name || "Other"] -= amount_cents }
+
+      # Whatever isn't a named destination, so the level adds up to the category
+      named_cents = cents_by_destination.except("Other").values.sum
+      cents_by_destination.delete("Other")
+      cents_by_destination["Other"] = total_cents - named_cents if total_cents > named_cents
+
+      { label => consolidate(cents_by_destination, other_label: "Other organizations") }
+    end
+
+    def build_graph(income, expenses, destinations_by_expense = {})
       nodes = []
       links = []
       add_node = lambda do |name, kind|
@@ -124,7 +168,12 @@ module BreakdownEngine
       income_indexes.each { |index, cents| add_link.call(index, hub, cents) }
 
       expenses.each do |name, cents|
-        add_link.call(hub, add_node.call(name, name == BALANCE ? "balance" : "expense"), cents)
+        expense = add_node.call(name, name == BALANCE ? "balance" : "expense")
+        add_link.call(hub, expense, cents)
+
+        destinations_by_expense.fetch(name, {}).each do |destination, destination_cents|
+          add_link.call(expense, add_node.call(destination, "destination"), destination_cents)
+        end
       end
 
       { nodes:, links: }

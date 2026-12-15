@@ -2,6 +2,10 @@
 
 class OrganizerPositionDeletionRequestsController < ApplicationController
   include SetEvent
+  include Admin::Shell
+
+  # A request opened in the OPDR table's popover keeps its frame layout.
+  admin_shell only: [:index, :show]
   before_action :set_opdr, only: [:show, :close, :open, :assign, :unassign]
 
   def index

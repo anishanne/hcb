@@ -13,6 +13,8 @@ module Admin
       @ledger_audit = Admin::LedgerAudit.find(params[:id])
       next_task = @ledger_audit.tasks.pending.first
       redirect_to admin_ledger_audits_task_path(next_task) and return if next_task.present?
+
+      render_popover_screen
     end
 
   end

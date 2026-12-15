@@ -150,6 +150,23 @@ RSpec.describe WiresController do
       expect(comment.user).to eq(admin)
       expect(comment.content).to include(ledger_item_url(wire.reload_ledger_item))
     end
+
+    it "returns to the table it was reviewed from" do
+      admin = create(:user, :make_admin)
+      stub_request(:get, "https://api.column.com/institutions/DEUTDEDB")
+        .to_return_json(status: 200, body: { country_code: "DE" })
+      wire = create(:wire, :pending, event: create(:event, :with_positive_balance))
+
+      allow_any_instance_of(GovernanceService::Admin::Transfer::Approval).to receive(:ensure_may_approve!)
+      allow_any_instance_of(Wire).to receive(:send_wire!)
+
+      create_session(admin, verified: true)
+      request.env["HTTP_REFERER"] = "http://test.host#{wires_admin_index_path}"
+
+      post(:send_wire, params: { id: wire.id })
+
+      expect(response).to redirect_to(wires_admin_index_path)
+    end
   end
 
   describe "track" do
