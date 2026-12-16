@@ -8,8 +8,8 @@
         <span>what you raise.</span>
       </h2>
       <p class="hcb-prose">
-        A flat 7% fee. No setup costs or monthly minimums. Covers team cards, accounting, annual audits, Form
-        990s, and support.
+        A flat <%= home_pricing[:hcbPercent] %>% fee. No setup costs or monthly minimums.
+        Covers team cards, accounting, annual audits, Form 990s, and support.
       </p>
       <p class="hcb-notice">
         International transfers and employer-of-record payroll are billed at cost.
@@ -19,95 +19,78 @@
         <svg class="hcb-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#hcb-arrow-down" /></svg>
       </a>
     </div>
+    <% presets = home_pricing.fetch(:nonprofit) %>
+    <% default = presets.second %>
+    <% raised = default.fetch(:raised) %>
     <div
       class="card hcb-calculator"
       data-controller="home--calculator"
+      data-home--calculator-pricing-value="<%= home_pricing.to_json %>"
       role="group"
-      aria-labelledby="hc-kept-title">
+      aria-labelledby="hc-cost-title">
       <div class="hcb-amount">
         <label for="hc-budget">If you raise</label>
-        <strong id="hc-raised" data-home--calculator-target="raised">$100,000</strong>
+        <strong data-home--calculator-target="raised"><%= home_cost_range([raised]) %></strong>
       </div>
       <input
         id="hc-budget" data-home--calculator-target="budget"
         data-action="input->home--calculator#compute change->home--calculator#announce"
         type="range"
         min="0"
-        max="1000000"
+        max="<%= presets.last.fetch(:raised) %>"
         step="10000"
-        value="100000"
-        aria-valuetext="$100,000">
+        value="<%= raised %>"
+        aria-valuetext="<%= home_cost_range([raised]) %>">
       <div class="hcb-presets" role="group" aria-label="Budget presets">
-        <button class="btn" type="button" data-action="home--calculator#preset" data-home--calculator-target="preset" data-budget="50000" aria-pressed="false">
-          $50k
-        </button>
-        <button class="btn" type="button" data-action="home--calculator#preset" data-home--calculator-target="preset" data-budget="100000" aria-pressed="true">
-          $100k
-        </button>
-        <button class="btn" type="button" data-action="home--calculator#preset" data-home--calculator-target="preset" data-budget="250000" aria-pressed="false">
-          $250k
-        </button>
-        <button class="btn" type="button" data-action="home--calculator#preset" data-home--calculator-target="preset" data-budget="500000" aria-pressed="false">
-          $500k
-        </button>
-        <button
-          class="btn" type="button"
-          data-action="home--calculator#preset" data-home--calculator-target="preset"
-          data-budget="1000000"
-          aria-pressed="false">
-          $1M
-        </button>
+        <% presets.each do |preset| %>
+          <button
+            class="btn" type="button"
+            data-action="home--calculator#preset" data-home--calculator-target="preset"
+            data-budget="<%= preset[:raised] %>"
+            aria-pressed="<%= preset == default %>">
+            $<%= number_to_human(preset[:raised], units: { thousand: "k", million: "M" }, format: "%n%u") %>
+          </button>
+        <% end %>
       </div>
-      <h3 id="hc-kept-title">Estimated funds kept in year one</h3>
-      <dl class="hcb-kept">
-        <div class="is-hcb">
-          <dt>
-            HCB
-            <small><%= render "static_pages/home/fee_tip", fee: :hcb %>, $0 setup</small>
-          </dt>
-          <dd>
-            <span class="hcb-keep-label">You keep</span>
-            <span id="hc-net" data-home--calculator-target="net">$93,000</span>
-          </dd>
-        </div>
-        <div>
-          <dt>
-            Another fiscal sponsor
-            <small>
-              <%= render "static_pages/home/fee_tip", fee: :sponsor %>
-              est.
-            </small>
-          </dt>
-          <dd>
-            <span class="hcb-keep-label">You keep</span>
-            <span id="hc-other" data-home--calculator-target="other">$85,000 – $92,000</span>
-            <small id="hc-minimum" data-home--calculator-target="minimum">A minimum fee may apply.</small>
-          </dd>
-        </div>
-        <div>
-          <dt>
-            New <span class="whitespace-nowrap">501(c)(3)</span>
-            <small>
-              <%= render "static_pages/home/fee_tip", fee: :setup %>
-              +
-              <%= render "static_pages/home/fee_tip", fee: :overhead %>
-              est. ·
-              <span class="hcb-nowrap">6 – 12 mo. wait</span>
-            </small>
-          </dt>
-          <dd>
-            <span class="hcb-keep-label">You keep</span>
-            <span id="hc-new" data-home--calculator-target="nonprofit">$55,000 – $75,000</span>
-          </dd>
-        </div>
+      <h3 id="hc-cost-title">Year-one cost</h3>
+      <dl class="hcb-costs">
+        <% home_preset_costs(default).each do |plan, costs| %>
+          <div data-home--calculator-target="row" data-plan="<%= plan %>">
+            <dt>
+              <% case plan %>
+              <% when :hcb %>
+                <span>HCB</span>
+                <small><%= render "static_pages/home/fee_tip", fee: :hcb %> · $0 setup</small>
+              <% when :sponsor %>
+                <span>Another fiscal sponsor</span>
+                <small><%= render "static_pages/home/fee_tip", fee: :sponsor %> est.</small>
+              <% when :nonprofit %>
+                <span>New 501(c)(3)</span>
+                <small>
+                  <%= render "static_pages/home/fee_tip", fee: :setup %>
+                  +
+                  <%= render "static_pages/home/fee_tip", fee: :overhead %>
+                </small>
+              <% end %>
+            </dt>
+            <dd>
+              <span data-cost><%= home_cost_range(costs) %></span>
+              <small>
+                You keep <span data-kept><%= home_cost_range(costs.reverse.map { |cost| raised - cost }) %></span>
+              </small>
+              <% if plan == :sponsor %>
+                <small>A minimum fee may apply.</small>
+              <% end %>
+            </dd>
+          </div>
+        <% end %>
       </dl>
       <p class="hcb-fine">
-        At
-        <span id="hc-example" data-home--calculator-target="example">$100,000</span>
-        raised, HCB’s fee is
-        <span id="hc-fee" data-home--calculator-target="fee">$7,000</span>
-        before any wire or payroll charges. The estimate for another fiscal sponsor excludes minimum fees.
-        Negative amounts show costs beyond what you raise.
+        A lean nonprofit keeps its own books. A funder-ready nonprofit pays for outside accounting and an audit.
+        <span data-home--calculator-target="caveat" hidden>
+          Below <%= home_cost_range([presets.first[:raised]]) %>, we scale costs proportionally.
+          Fixed filing fees still apply.
+        </span>
       </p>
       <span class="sr-only" role="status" data-home--calculator-target="status" aria-atomic="true"></span>
     </div>

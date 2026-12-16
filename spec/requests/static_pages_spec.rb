@@ -45,6 +45,20 @@ RSpec.describe "Static pages", type: :request do
       end
     end
 
+    it "shows year-one costs and remaining funds before the calculator connects" do
+      get root_path
+
+      assert_select "#fees h3", text: "Year-one cost"
+      assert_select "#fees button[aria-pressed=true]", text: "$100k"
+      assert_select "#fees [data-plan=hcb] [data-cost]", text: "$7,000"
+      assert_select "#fees [data-plan=sponsor] [data-cost]", text: "$8,000 – $15,000"
+      assert_select "#fees [data-plan=nonprofit] [data-cost]", text: "$10,600 – $15,600"
+      assert_select "#fees [data-plan=nonprofit] [data-kept]", text: "$84,400 – $89,400"
+      assert_select "#comparison button", text: "About 6 months (IRS)"
+      assert_select "#comparison button", text: "$1k–$6k est."
+      assert_select "#comparison button", text: "Varies by size"
+    end
+
     it "shows the same fee explanations in the calculator and comparison" do
       get root_path
 

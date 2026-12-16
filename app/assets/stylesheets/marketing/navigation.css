@@ -24,7 +24,7 @@
   align-items: center;
   gap: 8px;
   text-decoration: none;
-  color: var(--hcb-ink);
+  color: var(--primary);
   justify-self: start;
 }
 .hcb-sub-brand img {
@@ -150,8 +150,8 @@ body:has(> .hcb-welcome:not([hidden])) {
   gap: 0 5px;
   padding-inline: 44px;
   min-height: var(--hcb-welcome-height);
-  background: var(--hcb-blue);
-  color: white;
+  background: light-dark(#e6f0ff, #1b2b48);
+  color: var(--hcb-ink);
   font-size: 0.875rem;
 
   a {
@@ -160,7 +160,7 @@ body:has(> .hcb-welcome:not([hidden])) {
     gap: 4px;
     min-height: 36px;
     font-weight: 700;
-    color: inherit;
+    color: var(--primary);
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
   }
@@ -190,7 +190,6 @@ body:has(> .hcb-welcome:not([hidden])) {
   }
 
   :focus-visible {
-    outline: 2px solid white;
     outline-offset: -2px;
   }
 }

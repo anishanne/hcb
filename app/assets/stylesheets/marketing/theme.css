@@ -19,7 +19,6 @@ body.marketing {
   --hcb-text: light-dark(#424957, #d7dce3);
   --hcb-muted: light-dark(#565e69, #c2c7cf);
   --hcb-line: light-dark(#dcdad5, #3c4047);
-  --hcb-link: light-dark(#1a4fb9, #9fc2ff);
   --hcb-hero-copy: light-dark(#2d405f, #e0ebff);
   --hcb-blue: light-dark(#235cca, #19499f);
   --hcb-sky: linear-gradient(
@@ -34,27 +33,27 @@ body.marketing {
   overflow-x: clip;
 }
 
-/* Retain the app button and its focus ring on the blue and cream surfaces. */
-body.marketing .btn.bg-primary {
+/* Keep the marketing palette out of the shared sign-in dialog and app footer. */
+.marketing > :is(main, .hcb-subnav) {
+  --hcb-link: light-dark(#1a4fb9, #9fc2ff);
+}
+
+body.marketing > :where(main, .hcb-subnav) .btn.bg-primary {
   background-color: light-dark(#17171d, #fff6eb);
   color: light-dark(#fff, #17171d) !important;
 }
 
-body.marketing .btn.bg-primary:is(:hover, :focus-visible) {
+body.marketing
+  > :where(main, .hcb-subnav)
+  .btn.bg-primary:is(:hover, :focus-visible) {
   background-color: light-dark(#163a79, #d5e7ff);
 }
 
-body.marketing .btn.bg-primary:active {
+body.marketing > :where(main, .hcb-subnav) .btn.bg-primary:active {
   background-color: light-dark(#102b59, #a1c5ff);
 }
 
-/* Scope the palette to the marketing dialog so the standalone login stays unchanged. */
-.home-login #login-title,
-.home-login form a {
-  color: var(--hcb-link);
-}
-
-.marketing :focus-visible {
+.marketing > :where(main, .hcb-subnav) :focus-visible {
   outline-color: var(--hcb-link);
 }
 
@@ -68,7 +67,7 @@ body.marketing .btn.bg-primary:active {
 }
 
 .marketing > footer nav a {
-  color: var(--hcb-link);
+  color: var(--primary);
   padding-block: 0.4rem;
   font-weight: 600;
   text-decoration: none;

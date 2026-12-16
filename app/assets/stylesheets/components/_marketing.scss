@@ -4,9 +4,13 @@
   line-height: 1.5;
   color: light-dark($black, $smoke);
 
+  form a {
+    color: var(--primary);
+  }
+
   #email-error:not(:empty) {
     margin-top: 0.5rem;
-    color: var(--hcb-link);
+    color: light-dark(var(--error), var(--error-light));
   }
 }
 
