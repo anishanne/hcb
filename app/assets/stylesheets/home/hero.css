@@ -446,15 +446,36 @@
   }
 }
 #hcb-home {
-  /* Hero */
+  /* Light mode uses one continuous sky. Dark mode keeps the blue base
+     and the marketing gradient behind the illustration. */
   .hcb-hero {
-    background: var(--hcb-blue);
+    --hcb-link: light-dark(#192d4c, white);
+    --home-sky: linear-gradient(
+      #f3f8ff,
+      #e2efff 26%,
+      #c5dfff 58%,
+      #b5d4ff 82%,
+      #b0d1ff
+    );
+    background: var(--home-sky);
     padding-bottom: clamp(14px, 1.8cqw, 30px);
+  }
+  [data-theme='dark'] & .hcb-hero {
+    --home-sky: var(--hcb-blue);
+    --hero-sky: var(--hcb-sky);
+    --logo-filter: brightness(0) invert(1);
+  }
+  @media (prefers-color-scheme: dark) {
+    [data-theme='system'] & .hcb-hero {
+      --home-sky: var(--hcb-blue);
+      --hero-sky: var(--hcb-sky);
+      --logo-filter: brightness(0) invert(1);
+    }
   }
   .hcb-hero-in {
     max-width: none;
     overflow: clip;
-    background: var(--hcb-sky);
+    background: var(--hero-sky, transparent);
     --hcb-link: light-dark(#192d4c, #dbe8ff);
     --hcb-muted: var(--hcb-link);
   }
@@ -569,7 +590,7 @@
   .hcb-proof {
     position: relative;
     text-align: center;
-    color: white;
+    color: var(--hcb-link);
     padding-top: 16px;
   }
   .hcb-proof h2 {
@@ -580,7 +601,7 @@
   }
   .hcb-motion {
     background-color: transparent;
-    color: white;
+    color: inherit;
     box-shadow: inset 0 0 0 1px currentColor;
     position: absolute;
     right: 4%;
@@ -589,11 +610,11 @@
     padding: 0;
   }
   .hcb-motion:is(:hover, :focus-visible) {
-    background-color: #ffffff26;
+    background-color: light-dark(#192d4c14, #ffffff26);
   }
   :is(.hcb-proof, .hcb-audits) :focus-visible,
   .hcb-guide:focus-visible {
-    outline-color: white;
+    outline-color: var(--hcb-link);
   }
   .hcb-motion svg {
     margin: 0;
@@ -653,7 +674,7 @@
   .hcb-logos li img {
     width: var(--cap);
     max-width: none;
-    filter: brightness(0) invert(1);
+    filter: var(--logo-filter, brightness(0) opacity(80%));
   }
   .hcb-logos [data-mark='coefficient'] {
     --cap: 224px;
@@ -691,8 +712,7 @@
     object-fit: cover;
   }
   .hcb-audits {
-    color: white;
-    --hcb-link: white;
+    color: var(--hcb-link);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -726,9 +746,9 @@
   }
 
   .hcb-guide {
-    color: white;
-    background: light-dark(#08163a4d, #0a162e85);
-    box-shadow: inset 0 0 0 1px #ffffff3d;
+    color: var(--hcb-link);
+    background: light-dark(#ffffff80, #0a162e85);
+    box-shadow: inset 0 0 0 1px light-dark(#1852ae40, #ffffff3d);
     display: flex;
     align-items: center;
     gap: 16px;

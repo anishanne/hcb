@@ -471,18 +471,25 @@
     .hcb-compare .hcb-group th:first-child {
       padding-right: calc(100% - var(--label-width) + 12px);
     }
-    .hcb-compare table::before {
+    .hcb-compare table::before,
+    .hcb-compare table::after {
       content: '';
       position: absolute;
-      z-index: -1;
       inset-block: -10px;
       left: var(--label-width);
       width: var(--plan-width);
       border-radius: 16px;
-      border: 2px solid var(--plan-edge);
+      pointer-events: none;
+    }
+    .hcb-compare table::before {
+      z-index: -1;
       background: var(--plan-surface);
       box-shadow: var(--plan-shadow);
-      pointer-events: none;
+    }
+    /* Paint the outline over the dividers, including the spanning headings. */
+    .hcb-compare table::after {
+      z-index: 1;
+      border: 2px solid var(--plan-edge);
     }
   }
   .hcb-compare tr > :nth-child(2) {

@@ -84,6 +84,8 @@ RSpec.describe "Static pages", type: :request do
     it "presents the funder and AI safety guides as internal pages" do
       get root_path
 
+      assert_select "#questions a.btn[href=?]", ai_safety_path, text: "HCB for AI safety teams"
+
       [funders_path, ai_safety_path].each do |path|
         assert_select ".hcb-sub-links a[href=?]", path
         assert_select "main a[href=?] use[href='#hcb-rt']", path

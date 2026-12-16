@@ -41,8 +41,24 @@ body.marketing {
 body.marketing > :where(main, .hcb-subnav) .btn.bg-primary {
   --button-fill: light-dark(#17171d, #fff6eb);
   --button-tint: light-dark(white, black);
-  background-color: var(--button-fill);
   color: light-dark(#fff, #17171d) !important;
+}
+
+body.marketing > main .btn.hcb-secondary {
+  --button-fill: var(--hcb-paper);
+  --button-tint: var(--hcb-link);
+  height: auto;
+  padding-block: 0.5em;
+  line-height: 1.25;
+  text-wrap: balance;
+  color: var(--hcb-link);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+body.marketing
+  > :where(main, .hcb-subnav)
+  .btn:is(.bg-primary, .hcb-secondary) {
+  background-color: var(--button-fill);
 
   &:is(:hover, :focus-visible) {
     background-color: color-mix(
@@ -80,7 +96,7 @@ body.marketing > :where(main, .hcb-subnav) .btn.bg-primary {
         .hcb-foot-link,
         .hcb-quick a,
         .hcb-compare-link,
-        .hcb-enquiries a
+        .hcb-enquiries a:not(.btn)
       ),
     .ais-crosslink a,
     .mk-faq__back,
