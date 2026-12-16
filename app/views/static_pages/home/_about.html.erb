@@ -73,28 +73,16 @@
           Apply now
           <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-rt" /></svg>
         </a>
-        <a class="hcb-closing-sec" href="<%= ai_safety_path %>">
-          For AI safety
-          <svg class="hcb-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
-        </a>
+        <a class="hcb-closing-sec" href="<%= ai_safety_path %>">For AI safety</a>
       </div>
       <nav class="hcb-closing-links" aria-label="More from HCB">
-        <a href="<%= funders_path %>">
-          For funders
-          <svg class="hcb-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
-        </a>
+        <a href="<%= funders_path %>">For funders</a>
         <a href="https://hackclub.com/fiscal-sponsorship/open-source">
           Open source
           <svg class="hcb-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
         </a>
-        <a href="<%= docs_api_index_path %>">
-          HCB API
-          <svg class="hcb-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
-        </a>
-        <a href="#email">
-          Sign in
-          <svg class="hcb-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
-        </a>
+        <a href="<%= docs_api_index_path %>">HCB API</a>
+        <%= render "static_pages/home/sign_in_link" %>
       </nav>
       <p class="hcb-closing-legal">
         HCB Visa® Commercial cards are powered by Stripe and issued by Celtic Bank.

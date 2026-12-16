@@ -5,7 +5,7 @@
     <%= javascript_include_tag "dark", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "home", "data-turbo-track": "reload" %>
   </head>
-  <body data-turbo="false">
+  <body data-turbo="false" data-controller="home--login">
     <a class="skip-to-content" href="#main">Skip to main content</a>
     <%= render "static_pages/home/navigation" %>
     <%= render "application/flash" %>

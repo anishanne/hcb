@@ -81,10 +81,6 @@
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
 }
-.hcb-sub-links a.is-ai {
-  color: light-dark(#1a4fb9, #9fbfff);
-  opacity: 1;
-}
 .hcb-sub-links a[href^='#'] {
   position: relative;
 }
@@ -135,12 +131,15 @@
   text-decoration: none;
   padding: 9px 14px;
   border-radius: 999px;
-  border: 1.3px solid color-mix(in srgb, var(--foreground) 32%, transparent);
+  border: 1.3px solid color-mix(in srgb, var(--foreground) 50%, transparent);
   white-space: nowrap;
   transition:
     background-color 150ms ease,
     color 150ms ease,
     border-color 150ms ease;
+}
+.hcb-subnav a:focus-visible {
+  outline-color: var(--red-text);
 }
 .hcb-sub-signin:hover {
   background: var(--foreground);
@@ -164,17 +163,11 @@
 .hcb-sub-apply:hover {
   background: var(--red-text, #d82e42);
 }
-.hcb-sub-ext {
-  width: 12px;
-  height: 12px;
-  display: inline-block;
-  flex: none;
-}
-.hcb-sub-mob-ai {
+.hcb-sub-guide {
   display: none;
   font-size: 14px;
   font-weight: 700;
-  color: light-dark(#1a4fb9, #9fbfff);
+  color: var(--foreground);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -210,10 +203,16 @@
   .hcb-sub-links a[href^='#']::after {
     bottom: 2px;
   }
-  .hcb-sub-mob-ai {
+  .hcb-sub-guide {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    min-height: 36px;
+    margin-right: 4px;
+  }
+
+  .hcb-sub-guide:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .hcb-sub-end {
     justify-self: end;
@@ -221,33 +220,41 @@
   }
   .hcb-sub-apply {
     font-size: 14px;
-    padding: 8px 13px;
+    padding: 11px 14px;
   }
   .hcb-sub-signin {
     font-size: 14px;
-    padding: 7px 11px;
+    padding: 10px 12px;
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .hcb-sub-crumb {
     display: none;
+  }
+}
+@media (max-width: 389px) {
+  .hcb-subnav-in {
+    padding-inline: 12px;
+  }
+  .hcb-sub-end {
+    gap: 6px;
   }
 }
 /* Keep the actions on one line on narrow phones. */
 @media (max-width: 359px) {
-  .hcb-sub-mob-ai {
+  .hcb-sub-guide {
     display: none;
   }
 }
-/* Keep the external destinations visible on wider tablets. */
+/* Keep both guides visible on wider tablets. */
 @media (min-width: 861px) and (max-width: 1023px) {
   .hcb-sub-crumb {
     display: none;
   }
-  .hcb-subnav:lang(en) .hcb-sub-links a:not([href^='#']) {
+  .hcb-subnav .hcb-sub-links a:not([href^='#']) {
     display: inline-flex;
   }
-  .hcb-subnav:lang(en) .hcb-sub-mob-ai {
+  .hcb-sub-guide {
     display: none;
   }
 }

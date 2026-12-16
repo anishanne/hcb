@@ -82,7 +82,7 @@
     text-underline-offset: 0.21em;
   }
   .hcb-heading {
-    --hcb-muted: light-dark(#263c5f, #dbe8ff);
+    --hcb-muted: light-dark(#192d4c, #dbe8ff);
     --hcb-text: light-dark(#2d405f, #e0ebff);
     position: relative;
     z-index: 2;
@@ -94,6 +94,9 @@
   }
   .hcb-heading > * {
     pointer-events: auto;
+  }
+  .hcb-heading a:focus-visible {
+    outline-color: var(--hcb-ink);
   }
   .hcb-heading h1 {
     position: relative;
@@ -431,13 +434,6 @@
     font: 700 clamp(16px, 1.52cqw, 22px)/1.14 var(--font-phantom);
     letter-spacing: -0.015em;
     margin-left: auto;
-  }
-  .hcb-guide .hcb-guide-cta svg {
-    width: 0.93em;
-    transition: transform 0.25s;
-  }
-  .hcb-guide:hover .hcb-guide-cta svg {
-    transform: translate(2px, -2px);
   }
   @container hcb-page (max-width:960px) {
     .hcb-guide .hcb-orbit {
@@ -889,75 +885,6 @@
     }
   }
 }
-/* Keep the login panel within the space between the prints. */
-#hcb-home .home-login {
-  width: min(440px, 100%);
-  margin-top: 24px;
-  background: var(--hcb-white);
-  color: var(--hcb-ink);
-  border: 1px solid light-dark(#ffffffb3, #ffffff38);
-  box-shadow:
-    0 2px 5px #0c20421a,
-    0 12px 32px #0c20421a;
-  border-radius: 18px;
-  padding: 16px 20px 20px;
-  text-align: left;
-
-  .home-login-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  h2 {
-    font: 700 21px/1.2 var(--font-phantom);
-  }
-
-  a {
-    color: light-dark(#184ea9, #a6c6ff);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  form {
-    display: grid;
-    gap: 8px;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  input[type='email'] {
-    width: 100%;
-    scroll-margin-top: 170px;
-    border-radius: 10px;
-    border: 1px solid light-dark(#9aaac2, #6c7383);
-    background: var(--hcb-white);
-    font-size: 17px;
-    cursor: text;
-
-    &::placeholder {
-      color: var(--hcb-muted);
-    }
-  }
-
-  button {
-    height: 100%;
-    padding: 10px 18px;
-    background: #2056bd;
-    color: white;
-    border-radius: 10px;
-    font: 700 17px/1.2 var(--font-phantom);
-  }
-
-  button:hover {
-    background: #163f92;
-  }
-
-  .display-none {
-    display: none;
-  }
-}
 
 #flash-container .flash {
   display: flex;
@@ -965,22 +892,4 @@
   justify-content: center;
   background: var(--surface);
   padding: 12px;
-}
-
-@media (max-width: 480px) {
-  #hcb-home .home-login {
-    margin-top: 14px;
-    padding: 14px;
-
-    form {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    button {
-      min-height: 44px;
-      width: 100%;
-      padding-inline: 12px;
-      font-size: 16px;
-    }
-  }
 }

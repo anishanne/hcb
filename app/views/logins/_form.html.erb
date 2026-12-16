@@ -10,12 +10,16 @@
   <%= form.hidden_field :purpose %>
   <%= form.hidden_field :referral_link_id, value: @login.referral_link&.slug %>
 
-  <%= label_tag :email, "Email address", class: "hc-sr" if home %>
+  <%= label_tag :email, "Email address" if home %>
   <%= email_field_tag :email, @prefill_email,
         placeholder: home ? "you@example.com" : "Enter your email...",
         autofocus: !home, autocomplete: "username", required: true,
         class: "!max-w-full w-full", style: "padding: 12px 15px",
+        "aria-describedby" => ("email-error" if home),
         "data-webauthn-auth-target" => "loginEmailInput" %>
+  <% if home %>
+    <p id="email-error" role="alert" data-home--login-target="error"></p>
+  <% end %>
   <%= invisible_captcha :remember_me %>
 
   <div class="flex justify-between items-center gap-4">

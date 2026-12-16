@@ -102,7 +102,7 @@
       <div>
         <p class="site-footer-col-title">HCB</p>
         <ul class="site-footer-list">
-          <li><a class="footer-link" href="#email">Sign in</a></li>
+          <li><%= render "static_pages/home/sign_in_link", css_class: "footer-link" %></li>
           <li><%= link_to "Apply", new_application_path, class: "footer-link" %></li>
           <li><a class="footer-link" href="https://hackclub.com/fiscal-sponsorship">Fiscal sponsorship</a></li>
           <li><%= link_to "For funders", funders_path, class: "footer-link" %></li>

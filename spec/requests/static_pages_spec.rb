@@ -20,18 +20,33 @@ RSpec.describe "Static pages", type: :request do
       expect(response).to have_http_status(:ok)
       assert_select "h1", text: /Raise more through\s+fiscal sponsorship/
       assert_select "a[href=?]", new_application_path
-      assert_select "a[href=?]", funders_path
-      assert_select "a[href=?]", ai_safety_path
-      assert_select "a[href=?]", auth_users_path(signup: true), text: "Sign up"
-      assert_select "form[action=?] input[type=email][required]", logins_path
+      assert_select ".hcb-hero form", count: 0
+      assert_select ".hcb-sub-signin[href=?][aria-controls=home-login]", auth_users_path, text: "Sign in"
+      assert_select "a[href=?]", auth_users_path(signup: true), count: 0
+      assert_select "dialog#home-login[data-show-on-load=false] form[action=?] input[type=email][required]", logins_path
+      assert_select "a[aria-controls=home-login]", count: 3
       assert_select "input[name=remember_me]"
       expect(response.body).to include("HCB Visa® Commercial cards are powered by Stripe and issued by Celtic Bank.")
+    end
+
+    it "presents the funder and AI safety guides as internal pages" do
+      get root_path
+
+      [funders_path, ai_safety_path].each do |path|
+        assert_select ".hcb-sub-links a[href=?]", path
+        assert_select ".hcb-sub-end a[href=?]", path
+        assert_select "footer a[href=?]", path
+        assert_select "a[href=?][target]", path, count: 0
+        assert_select "a[href=?][rel]", path, count: 0
+        assert_select "a[href=?] use[href='#hcb-er']", path, count: 0
+      end
     end
 
     it "keeps sign-up, prefilled email and safe return destinations" do
       get root_path(signup: true, email: "alex@example.com", return_to: security_path)
 
-      assert_select "#login-title", text: "Sign up for HCB"
+      assert_select "dialog[data-show-on-load=true] #login-title", text: "Sign up for HCB"
+      assert_select ".hcb-sub-signin[aria-controls]", count: 0
       assert_select "input#email[value=?]", "alex@example.com"
       assert_select "input#login_return_to[value=?]", security_path
       assert_select "a[href=?]", auth_users_path(return_to: security_path), text: "Sign in"

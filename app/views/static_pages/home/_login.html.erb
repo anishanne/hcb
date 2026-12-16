@@ -1,13 +1,21 @@
 <%# locals: () %>
 
-<section class="home-login" aria-labelledby="login-title">
-  <div class="home-login-heading">
-    <h2 id="login-title"><%= @signup ? "Sign up for HCB" : "Sign in to HCB" %></h2>
-    <% if @signup %>
-      <%= link_to "Sign in", auth_users_path(return_to: @login.return_to, referral: @login.referral_link&.slug) %>
-    <% else %>
-      <%= link_to "Sign up", auth_users_path(signup: true, return_to: @login.return_to, referral: @login.referral_link&.slug) %>
-    <% end %>
-  </div>
+<dialog
+  id="home-login"
+  class="home-login"
+  aria-labelledby="login-title"
+  closedby="any"
+  data-home--login-target="dialog"
+  data-show-on-load="<%= @signup || @prefill_email.present? %>"
+  data-action="invalid->home--login#invalid:capture input->home--login#clearError">
+  <h2 id="login-title"><%= @signup ? "Sign up for HCB" : "Sign in to HCB" %></h2>
   <%= render "logins/form", home: true %>
-</section>
+  <% if @signup %>
+    <%= link_to "Sign in", auth_users_path(return_to: @login.return_to, referral: @login.referral_link&.slug) %>
+  <% end %>
+  <button type="button" class="home-login-close" aria-label="Close" data-action="home--login#close">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M4 4L16 16M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+  </button>
+</dialog>

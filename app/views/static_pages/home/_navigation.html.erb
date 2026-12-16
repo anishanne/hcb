@@ -12,22 +12,14 @@
       <a href="#organizations">Projects</a>
       <a href="#fees">Pricing</a>
       <a href="#comparison">Compare</a>
-      <a href="<%= funders_path %>">
-        For funders
-        <svg class="hcb-sub-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
-      </a>
-      <a class="is-ai" href="<%= ai_safety_path %>">
-        For AI safety
-        <svg class="hcb-sub-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
-      </a>
+      <a href="<%= funders_path %>">For funders</a>
+      <a href="<%= ai_safety_path %>">For AI safety</a>
     </div>
     <div class="hcb-sub-end">
-      <a class="hcb-sub-mob-ai" href="<%= ai_safety_path %>">
-        AI safety
-        <svg class="hcb-sub-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
-      </a>
+      <a class="hcb-sub-guide" href="<%= funders_path %>">Funders</a>
+      <a class="hcb-sub-guide" href="<%= ai_safety_path %>">AI safety</a>
       <a class="hcb-sub-apply" href="<%= new_application_path %>">Apply</a>
-      <a class="hcb-sub-signin" href="#email">Sign in</a>
+      <%= render "static_pages/home/sign_in_link", css_class: "hcb-sub-signin" %>
     </div>
   </div>
 </div>

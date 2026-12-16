@@ -25,7 +25,6 @@
         <span aria-hidden="true">·</span>
         <a href="#who-can-apply">Who can apply?</a>
       </div>
-      <%= render "static_pages/home/login" %>
     </div>
     <div class="hcb-objects" data-controller="home--photos" data-action="pointerover->home--photos#peek pointerout->home--photos#leave" aria-hidden="true">
       <div class="hcb-plastic">
@@ -92,10 +91,7 @@
       <h2>Working on AI safety?</h2>
       <p>Grant agreements, US payroll, and global contractor payouts.</p>
     </div>
-    <span class="hcb-guide-cta">
-      HCB for AI safety
-      <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
-    </span>
+    <span class="hcb-guide-cta">HCB for AI safety</span>
   </a>
   <div class="hcb-audits hcb-wrap">
     <strong>Clean CPA audits (FY2021 – FY2025)</strong>
@@ -103,9 +99,6 @@
       Audits &amp; Form 990s
       <svg class="hcb-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
     </a>
-    <a class="hcb-foot-link" href="<%= funders_path %>">
-      Guide for funders
-      <svg class="hcb-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
-    </a>
+    <a class="hcb-foot-link" href="<%= funders_path %>">Guide for funders</a>
   </div>
 </section>

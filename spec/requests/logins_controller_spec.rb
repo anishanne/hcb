@@ -13,6 +13,9 @@ RSpec.describe "LoginsController", type: :request do
 
       assert_select "input#login_referral_link_id[value=?]", link.slug
       assert_select "input#login_return_to[value=?]", apply_path
+      if path == root_path
+        assert_select ".hcb-sub-signin[href=?]", auth_users_path(referral: link.slug, return_to: apply_path)
+      end
     end
   end
 
