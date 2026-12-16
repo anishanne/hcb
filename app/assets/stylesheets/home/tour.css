@@ -1522,6 +1522,7 @@
     flex: none;
   }
   .hcb-tile .badge {
+    color: var(--hcb-link);
     margin-top: 16px;
   }
   .hcb-tile .hcb-tile-name {
@@ -1584,7 +1585,7 @@
   .hcb-raised {
     display: block;
     font-weight: 700;
-    color: light-dark(var(--success-dark), var(--success));
+    color: var(--hcb-link);
     font-variant-numeric: tabular-nums;
     margin: 2px 0;
   }
