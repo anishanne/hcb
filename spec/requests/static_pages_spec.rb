@@ -27,7 +27,7 @@ RSpec.describe "Static pages", type: :request do
       assert_select ".hcb-sub-signin[href=?][aria-controls=home-login]", auth_users_path, text: "Sign in"
       assert_select ".hcb-sub-signin use[href='#hcb-rt']"
       assert_select ".hcb-guide-cta use[href='#hcb-rt']"
-      assert_select "#home-login.modal .eyebrow", text: "Hack Club"
+      assert_select "#home-login.modal .eyebrow", count: 0
       assert_select "#home-login #login-title.text-primary", text: "Sign in to HCB"
       assert_select "#home-login a[href=?]", auth_users_path(signup: true), text: "Sign up"
       assert_select "#home-login button.btn[type=submit]", text: "Continue"

@@ -4,6 +4,12 @@ export default class extends Controller {
   toggleFreeze({ currentTarget: card }) {
     const frozen = card.getAttribute('aria-pressed') === 'true'
     card.setAttribute('aria-pressed', String(!frozen))
+
+    clearTimeout(this.freezeTimer)
+    card.classList.toggle('just-frozen', !frozen)
+    if (!frozen) {
+      this.freezeTimer = setTimeout(() => card.classList.remove('just-frozen'), 1500)
+    }
   }
 
   peek(event) {
@@ -28,6 +34,8 @@ export default class extends Controller {
   }
 
   disconnect() {
+    clearTimeout(this.freezeTimer)
+    this.element.querySelector('.just-frozen')?.classList.remove('just-frozen')
     this.reset()
   }
 }

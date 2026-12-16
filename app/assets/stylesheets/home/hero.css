@@ -288,6 +288,9 @@
     letter-spacing: 0.04em;
   }
   .hcb-card-caption {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease;
     position: absolute;
     top: calc(100% + 0.5em);
     left: 0;
@@ -307,16 +310,12 @@
     flex: none;
   }
   .hcb-card-face[aria-pressed='true'] .hcb-card-ready,
-  .hcb-card-face[aria-pressed='false'] .hcb-card-frozen,
-  .hcb-card-tap {
+  .hcb-card-face[aria-pressed='false'] .hcb-card-frozen {
     display: none;
   }
-  @media (any-pointer: coarse), (max-width: 695px) {
-    .hcb-card-click {
-      display: none;
-    }
-    .hcb-card-tap {
-      display: inline;
+  @media (hover: hover) {
+    .hcb-card-face:is(:hover, :focus-visible, .just-frozen) .hcb-card-caption {
+      opacity: 1;
     }
   }
   .hcb-card-number {
@@ -333,7 +332,8 @@
     background: #fff;
     padding: 0.57em;
   }
-  .hcb-paperpic img:first-child {
+  .hcb-paperpic img {
+    object-fit: cover;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -379,7 +379,7 @@
       0 10%
     );
   }
-  .hcb-robopic {
+  .hcb-photo-left {
     --angle: 5deg;
     --slide: translate(11%, -9%);
     --zoom: 1.23;
@@ -398,7 +398,7 @@
     height: 100%;
     width: 100%;
   }
-  .hcb-robotpic {
+  .hcb-photo-right {
     right: 4.2%;
     top: 20em;
     width: 17.4em;
@@ -427,8 +427,8 @@
     .hcb-photo {
       top: 6em;
     }
-    .hcb-robotpic,
-    .hcb-robopic {
+    .hcb-photo-right,
+    .hcb-photo-left {
       top: 24em;
     }
   }
@@ -452,10 +452,10 @@
     .hcb-photo .hcb-paperpic {
       padding: 1.35em;
     }
-    .hcb-robopic {
+    .hcb-photo-left {
       display: none;
     }
-    .hcb-robotpic {
+    .hcb-photo-right {
       right: -4%;
       top: auto;
       bottom: 10em;
@@ -465,7 +465,7 @@
       --slide: translate(-43%, -5%);
       --zoom: 1.3;
     }
-    .hcb-robotpic .hcb-paperpic {
+    .hcb-photo-right .hcb-paperpic {
       padding: 1.2em;
     }
   }
@@ -689,7 +689,7 @@
       bottom: auto;
       --zoom: 1.08;
     }
-    .hcb-objects .hcb-robotpic {
+    .hcb-objects .hcb-photo-right {
       width: 32em;
       height: 22em;
       right: 2%;
@@ -697,7 +697,7 @@
       bottom: auto;
       --zoom: 1.08;
     }
-    .hcb-objects .hcb-robopic {
+    .hcb-objects .hcb-photo-left {
       display: none;
     }
     .hcb-hero-in::before {

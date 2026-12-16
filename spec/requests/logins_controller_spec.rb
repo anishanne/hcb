@@ -7,6 +7,12 @@ RSpec.describe "LoginsController", type: :request do
   let(:program) { Referral::Program.create!(name: "Referral test program", creator:) }
   let(:link)    { program.links.create!(name: "Primary", creator:) }
 
+  it "shows the Hack Club eyebrow on the standalone sign-in page" do
+    get auth_users_path
+
+    assert_select ".eyebrow", text: "Hack Club"
+  end
+
   it "keeps referrals on both sign-in forms" do
     [root_path, auth_users_path].each do |path|
       get path, params: { referral: link.slug, return_to: apply_path }
