@@ -6,7 +6,7 @@
     <div class="hcb-columns">
       <div>
         <p class="hcb-prose">
-          Your project operates under The Hack Foundation’s 501(c)(3). You decide how to spend your budget. We
+          Your project operates under The Hack Foundation’s <span class="whitespace-nowrap">501(c)(3)</span>. You decide how to spend your budget. We
           handle the bookkeeping, tax filings, and paperwork your funders need.
         </p>
         <div class="hcb-choices">
@@ -76,7 +76,7 @@
               data-action="home--tour#show"
               data-show="reimbursements"
               aria-expanded="false"
-              aria-controls="hc-t-pay">
+              aria-controls="hc-t-reimbursements">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -89,7 +89,7 @@
               </svg>
               Pay people
             </button>
-            <div class="hcb-choice-panel" id="hc-t-pay" data-open="false" aria-hidden="true">
+            <div class="hcb-choice-panel" id="hc-t-reimbursements" data-open="false" aria-hidden="true">
               <div class="hcb-choice-inner">
                 <p>
                   When a volunteer pays for a flight or hotel, send them a reimbursement link. They upload
@@ -99,15 +99,30 @@
               </div>
             </div>
           </div>
+          <div class="hcb-choice">
+            <button
+              type="button"
+              data-action="home--tour#show"
+              data-show="books"
+              aria-expanded="false"
+              aria-controls="hc-t-books">
+              <%= inline_icon "view" %>
+              Share your books
+            </button>
+            <div class="hcb-choice-panel" id="hc-t-books" data-open="false" aria-hidden="true">
+              <div class="hcb-choice-inner">
+                <p>
+                  Turn on Transparency Mode to let anyone see where your funding goes. Visitors can search
+                  your transactions and see amounts, merchant names, and memos without signing in.
+                  <a class="hcb-foot-link font-semibold" href="https://hcb.hackclub.com/reboot" target="_blank" rel="noopener noreferrer">
+                    See Reboot’s public books
+                    <svg class="hcb-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
+                  </a>
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-        <a
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hcb-foot-link hcb-ledger"
-          href="https://hcb.hackclub.com/reboot">
-          See a real project’s public books
-          <svg class="hcb-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
-        </a>
       </div>
       <div>
         <figure class="hcb-demo" data-show="donations" aria-label="HCB product tour">
@@ -118,18 +133,14 @@
               stroke-width="37"
               stroke-linecap="round" />
           </svg>
-          <div class="hcb-window" data-img="cards" aria-hidden="true">
-            <img loading="lazy" src="<%= image_path "home/cards.webp" %>" alt="Team members and their physical and virtual HCB cards">
-          </div>
           <div class="hcb-window hcb-gift is-active" data-img="donations" aria-hidden="false">
             <%= render "static_pages/home/donation" %>
           </div>
-          <div class="hcb-window" data-img="reimbursements" aria-hidden="true">
-            <img
-              loading="lazy"
-              src="<%= image_path "home/reimbursements.webp" %>"
-              alt="Travel expenses to reimburse, with dates, amounts, and receipts">
-          </div>
+          <% %w[cards reimbursements books].each do |panel| %>
+            <div class="hcb-window hcb-gift" data-img="<%= panel %>" aria-hidden="true" inert>
+              <%= render "static_pages/home/#{panel}" %>
+            </div>
+          <% end %>
         </figure>
         <div class="hcb-mini-foot">
           <span aria-live="polite" id="hc-demo-caption">Sample donation to Reboot</span>
