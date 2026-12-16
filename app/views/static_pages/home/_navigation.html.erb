@@ -2,10 +2,9 @@
 
 <div data-controller="home--navigation" data-action="hashchange@window->home--navigation#reveal click@document->home--navigation#openEligibility" class="hcb-subnav" role="navigation" aria-label="HCB sections">
   <div class="hcb-subnav-in">
-    <a class="hcb-sub-brand" href="#apply">
+    <a class="hcb-sub-brand" href="<%= root_path %>">
       <img src="<%= image_path "home/hcb.svg" %>" alt="">
       <span class="hcb-sub-word">HCB</span>
-      <span class="hcb-sub-crumb">Fiscal sponsorship</span>
     </a>
     <div class="hcb-sub-links">
       <a href="#how-it-works">How it works</a>

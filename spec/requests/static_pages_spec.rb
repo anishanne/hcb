@@ -18,6 +18,8 @@ RSpec.describe "Static pages", type: :request do
       get root_path
 
       expect(response).to have_http_status(:ok)
+      assert_select "title", text: "HCB – Fiscal sponsorship by Hack Club"
+      assert_select ".hcb-sub-brand[href=?]", root_path, text: "HCB"
       assert_select "h1", text: /Raise more through\s+fiscal sponsorship/
       assert_select "a[href=?]", new_application_path
       assert_select ".hcb-hero form", count: 0
