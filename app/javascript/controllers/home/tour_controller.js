@@ -2,6 +2,7 @@ import { Controller } from '@hotwired/stimulus'
 
 const labels = {
   cards: 'Team cards in HCB',
+  books: 'A sample public ledger in Transparency Mode',
   donations: 'Sample donation to Reboot',
   reimbursements: 'Expense reimbursements',
 }

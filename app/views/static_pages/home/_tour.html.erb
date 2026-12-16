@@ -99,6 +99,25 @@
               </div>
             </div>
           </div>
+          <div class="hcb-choice">
+            <button
+              type="button"
+              data-action="home--tour#show"
+              data-show="books"
+              aria-expanded="false"
+              aria-controls="hc-t-books">
+              <%= inline_icon "view" %>
+              Share your books
+            </button>
+            <div class="hcb-choice-panel" id="hc-t-books" data-open="false" aria-hidden="true">
+              <div class="hcb-choice-inner">
+                <p>
+                  Turn on Transparency Mode to let anyone see where your funding goes. Visitors can search
+                  your transactions and see amounts, merchant names, and memos without signing in.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
         <a
           target="_blank"
@@ -118,18 +137,14 @@
               stroke-width="37"
               stroke-linecap="round" />
           </svg>
-          <div class="hcb-window" data-img="cards" aria-hidden="true">
-            <img loading="lazy" src="<%= image_path "home/cards.webp" %>" alt="Team members and their physical and virtual HCB cards">
-          </div>
           <div class="hcb-window hcb-gift is-active" data-img="donations" aria-hidden="false">
             <%= render "static_pages/home/donation" %>
           </div>
-          <div class="hcb-window" data-img="reimbursements" aria-hidden="true">
-            <img
-              loading="lazy"
-              src="<%= image_path "home/reimbursements.webp" %>"
-              alt="Travel expenses to reimburse, with dates, amounts, and receipts">
-          </div>
+          <% %w[cards reimbursements books].each do |panel| %>
+            <div class="hcb-window hcb-gift" data-img="<%= panel %>" aria-hidden="true" inert>
+              <%= render "static_pages/home/#{panel}" %>
+            </div>
+          <% end %>
         </figure>
         <div class="hcb-mini-foot">
           <span aria-live="polite" id="hc-demo-caption">Sample donation to Reboot</span>
