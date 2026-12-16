@@ -4,12 +4,12 @@
 <% funders = action_name.in?(%w[funders funders_faq]) %>
 <% ai_safety = action_name.in?(%w[ai_safety ai_safety_grantmakers]) %>
 <nav class="hcb-subnav" aria-label="HCB sections"
-     data-controller="<%= "home--navigation" if home %>"
+     data-controller="home--navigation"
      data-action="hashchange@window->home--navigation#reveal click@document->home--navigation#openEligibility">
   <div class="hcb-subnav-in">
     <a class="hcb-sub-brand" href="<%= marketing_home_path %>">
       <img src="/brand/hcb-icon-icon-original.svg" alt="">
-      <span class="sr-only sm:not-sr-only text-xl font-bold tracking-tight">HCB</span>
+      <span class="text-xl font-bold tracking-tight">HCB</span>
     </a>
     <div class="hcb-sub-links">
       <div class="hcb-sub-sections">
@@ -19,10 +19,10 @@
         <a href="<%= sections_path %>#comparison">Compare</a>
       </div>
       <%= link_to funders_path(ref: @ref), aria: { current: ("page" if funders) } do %>
-        <span>For </span>funders
+        For funders
       <% end %>
       <%= link_to ai_safety_path(ref: @ref), aria: { current: ("page" if ai_safety) } do %>
-        <span>For </span>AI safety
+        For AI safety
       <% end %>
     </div>
     <div class="hcb-sub-end">

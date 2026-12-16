@@ -12,7 +12,7 @@ html[data-theme='dark'] {
 }
 
 body.marketing {
-  --hcb-nav-height: 56px;
+  --hcb-nav-height: 68px;
   --hcb-paper: light-dark(#fdfaf5, #1c1e22);
   --hcb-white: light-dark(#fff, #16181c);
   --hcb-ink: light-dark(#1a202a, #fffaf4);
@@ -90,7 +90,7 @@ html {
 }
 @media (max-width: 1023px) {
   body.marketing {
-    --hcb-nav-height: 88px;
+    --hcb-nav-height: 106px;
   }
 }
 

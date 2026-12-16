@@ -2,26 +2,44 @@ import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
   connect() {
+    const activePage = this.element.querySelector('[aria-current="page"]')
+    if (activePage) {
+      revealLink(activePage)
+      return
+    }
     this.stop = trackSections(this.element)
     this.reveal()
   }
 
   openEligibility(event) {
-    if (event.target.closest('a[href="#who-can-apply"]')) {
-      document.getElementById('who-can-apply').open = true
+    const details = document.getElementById('who-can-apply')
+    if (details && event.target.closest('a[href="#who-can-apply"]')) {
+      details.open = true
     }
   }
 
   reveal() {
-    if (location.hash === '#who-can-apply') {
-      const details = document.getElementById('who-can-apply')
+    const details = document.getElementById('who-can-apply')
+    if (details && location.hash === '#who-can-apply') {
       details.open = true
       details.scrollIntoView({ block: 'start' })
     }
   }
 
   disconnect() {
-    this.stop()
+    this.stop?.()
+  }
+}
+
+// Move only the horizontal link strip, keeping the page at its scroll position.
+function revealLink(link) {
+  const strip = link.closest('.hcb-sub-links')
+  if (strip.scrollWidth <= strip.clientWidth) return
+
+  const { left, right } = link.getBoundingClientRect()
+  const bounds = strip.getBoundingClientRect()
+  if (left < bounds.left || right > bounds.right) {
+    strip.scrollLeft += (left + right - bounds.left - bounds.right) / 2
   }
 }
 
@@ -51,6 +69,7 @@ function trackSections(nav) {
         const current = Array.from(sections.keys())
           .reverse()
           .find(section => visible.has(section))
+        if (current) revealLink(sections.get(current))
         for (const [section, link] of sections) {
           if (section === current) link.setAttribute('aria-current', 'location')
           else link.removeAttribute('aria-current')

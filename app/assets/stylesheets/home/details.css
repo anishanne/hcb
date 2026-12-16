@@ -526,31 +526,56 @@
     .hcb-compare .hcb-wrap {
       width: calc(100% - 32px);
     }
+    /* Keep all three answers together underneath each question. */
+    .hcb-compare :is(table, thead, tbody) {
+      display: block;
+    }
     .hcb-compare table {
-      font-size: clamp(12px, 3.35cqw, 16px);
-      line-height: 1.24;
+      font-size: 0.9375rem;
+      line-height: 1.35;
     }
-    .hcb-compare col:nth-child(1) {
-      width: 32%;
+    .hcb-compare colgroup {
+      display: none;
     }
-    .hcb-compare col:nth-child(2) {
-      width: 20%;
+    /* Pin the three column names once the first group label scrolls away. */
+    .hcb-compare thead {
+      --group-height: 3rem;
+      position: sticky;
+      top: calc(var(--hcb-nav-height) - var(--group-height));
+      background: var(--hcb-white);
+      z-index: 1;
     }
-    .hcb-compare col:nth-child(3) {
-      width: 22%;
+    .hcb-compare thead th:first-child {
+      height: var(--group-height);
     }
-    .hcb-compare col:nth-child(4) {
-      width: 26%;
+    .hcb-compare tr {
+      display: grid;
+      grid-template-columns: 26% 37% 37%;
     }
     .hcb-compare :is(th, td) {
+      display: grid;
+      align-content: center;
+      justify-items: center;
       padding: 12px 3px;
     }
     .hcb-compare th:first-child {
-      padding: 12px 7px 12px 0;
+      grid-column: 1/-1;
+      justify-items: start;
+      padding: 14px 0 4px;
+      border-bottom: none;
+      font-size: 1rem;
     }
-    .hcb-compare thead th {
+    .hcb-compare thead th:first-child,
+    .hcb-compare .hcb-group th:first-child {
+      font-size: 1.125rem;
+      border-bottom: 1px solid var(--hcb-line);
+    }
+    .hcb-compare thead th:not(:first-child) {
       font-size: 1em;
-      line-height: 1.2;
+      line-height: 1.25;
+    }
+    .hcb-compare td small {
+      font-size: 0.875rem;
     }
     .hcb-compare-brand {
       flex-direction: column;
