@@ -1,0 +1,159 @@
+# Preview dashboard at /__dashboard on the base preview (AUTH_HOST), behind the same GitHub sign-in.
+# Shows every preview environment, whether it is awake (billing for compute) or asleep, what it has
+# cost this month, who signed in to it, and a button to put it to sleep now.
+# Needs RAILWAY_API_TOKEN: a Railway workspace token. Set it sealed, so PR environments don't copy it.
+import html, json, os, re, time, urllib.parse, urllib.request
+from datetime import datetime, timezone
+
+API = "https://backboard.railway.com/graphql/v2"
+TOKEN = os.environ.get("RAILWAY_API_TOKEN", "")
+PROJECT, BASE_ENV = os.environ.get("RAILWAY_PROJECT_ID", ""), os.environ.get("RAILWAY_ENVIRONMENT_ID", "")
+REPO = f"{os.environ.get('RAILWAY_GIT_REPO_OWNER', '')}/{os.environ.get('RAILWAY_GIT_REPO_NAME', '')}"
+# Railway container prices per unit (docs.railway.com/pricing/plans): vCPU-minute, GB-minute, GB-minute, GB
+PRICE = {"CPU_USAGE": 0.000463, "MEMORY_USAGE_GB": 0.000231, "DISK_USAGE_GB": 0.000003472222222, "NETWORK_TX_GB": 0.05}
+AWAKE, ASLEEP = {"SUCCESS"}, {"SLEEPING"}
+BUSY = {"BUILDING", "DEPLOYING", "INITIALIZING", "QUEUED", "WAITING"}
+_cache = {"at": 0, "data": None}
+
+def gql(query, variables=None):
+    req = urllib.request.Request(API, data=json.dumps({"query": query, "variables": variables or {}}).encode(),
+                                 headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json",
+                                          "User-Agent": "hcb-preview-dashboard"})
+    with urllib.request.urlopen(req, timeout=20) as r: out = json.load(r)
+    if out.get("errors"): raise RuntimeError(f"{out['errors'][0].get('message', 'Railway API error')} ({'.'.join(map(str, out['errors'][0].get('path') or []))})")
+    return out["data"]
+
+def money(v): return "n/a" if v is None else f"${v:.2f}"
+
+def cost(rows, key):
+    return sum(PRICE.get(r["measurement"], 0) * (r.get(key) or 0) for r in rows)
+
+def load():
+    if time.time() - _cache["at"] < 15: return _cache["data"]
+    month = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    d = gql("""query($p: String!, $e: String!) {
+      project(id: $p) { environments { edges { node { id name createdAt serviceInstances { edges { node {
+        serviceName domains { serviceDomains { domain } } latestDeployment { id status createdAt meta } } } } } } } }
+      environmentLogs(environmentId: $e, filter: "\\"[signin]\\"", beforeLimit: 500) { timestamp message }
+    }""", {"p": PROJECT, "e": BASE_ENV})
+    m = "measurements: [CPU_USAGE, MEMORY_USAGE_GB, DISK_USAGE_GB, NETWORK_TX_GB]"
+    # The usage queries sometimes answer "Not Authorized" when asked together; ask separately and show n/a on failure.
+    try: d["usage"] = gql(f"""query($p: String!, $s: DateTime!) {{ usage(projectId: $p, {m}, groupBy: [ENVIRONMENT_ID],
+        startDate: $s, includeDeleted: true) {{ measurement value tags {{ environmentId }} }} }}""", {"p": PROJECT, "s": month.isoformat()})["usage"]
+    except Exception as e: print("[dashboard] usage:", e, flush=True); d["usage"] = None
+    try: d["estimatedUsage"] = gql(f"query($p: String!) {{ estimatedUsage(projectId: $p, {m}) {{ measurement estimatedValue }} }}", {"p": PROJECT})["estimatedUsage"]
+    except Exception as e: print("[dashboard] estimate:", e, flush=True); d["estimatedUsage"] = None
+    signins = []
+    for l in d["environmentLogs"]:
+        m = re.match(r"\[signin\] (\S+) (\S+)", l["message"])
+        if m: signins.append({"login": m[1], "host": m[2], "at": l["timestamp"]})
+    envs = []
+    for e in d["project"]["environments"]["edges"]:
+        e = e["node"]; svcs = {s["node"]["serviceName"]: s["node"] for s in e["serviceInstances"]["edges"]}
+        app = svcs.get("app") or {}
+        dep = app.get("latestDeployment") or {}
+        domains = [x["domain"] for x in (app.get("domains") or {}).get("serviceDomains", [])]
+        host = domains[0] if domains else ""
+        pr = re.search(r"pr-(\d+)$", e["name"])
+        envs.append({
+            "id": e["id"], "name": e["name"], "pr": int(pr[1]) if pr else None, "host": host,
+            "branch": (dep.get("meta") or {}).get("branch", ""), "commit": (dep.get("meta") or {}).get("commitMessage", ""),
+            "deployed": dep.get("createdAt", ""),
+            "services": {n: ((s.get("latestDeployment") or {}).get("status", "NONE"), (s.get("latestDeployment") or {}).get("id"))
+                         for n, s in sorted(svcs.items())},
+            "cost": cost([u for u in d["usage"] if u["tags"]["environmentId"] == e["id"]], "value") if d["usage"] is not None else None,
+            "users": sorted({s["login"] for s in signins if s["host"] == host}),
+        })
+    envs.sort(key=lambda x: (x["pr"] is not None, -(x["pr"] or 0)))
+    data = {"envs": envs, "signins": signins[::-1][:50], "month": month,
+            "spent": cost(d["usage"], "value") if d["usage"] is not None else None,
+            "projected": cost(d["estimatedUsage"], "estimatedValue") if d["estimatedUsage"] is not None else None}
+    _cache.update(at=time.time(), data=data)
+    return data
+
+def ago(ts):
+    if not ts: return ""
+    s = int(time.time() - datetime.fromisoformat(ts[:19]).replace(tzinfo=timezone.utc).timestamp())
+    for unit, n in (("d", 86400), ("h", 3600), ("m", 60)):
+        if s >= n: return f"{s // n}{unit} ago"
+    return "just now"
+
+def chip(name, status):
+    kind = "awake" if status in AWAKE else "asleep" if status in ASLEEP else "busy" if status in BUSY else "bad"
+    label = {"awake": "awake", "asleep": "asleep", "busy": status.lower(), "bad": status.lower()}[kind]
+    return f'<span class="chip {kind}" title="{html.escape(name)}: {html.escape(status)}">{html.escape(name)} · {label}</span>'
+
+PAGE = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="20"><title>HCB previews</title>
+<style>
+:root{--bg:#fff;--fg:#1f2d3d;--muted:#6b7785;--line:#e3e6ea;--card:#f7f8fa;--red:#ec3750;--green:#1f9d55;--amber:#b7791f;--gray:#8492a6}
+@media(prefers-color-scheme:dark){:root{--bg:#17171d;--fg:#e8eaee;--muted:#9aa4b2;--line:#2c2f36;--card:#202028}}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:1100px;margin:0 auto}h1{font-size:22px;margin:0 0 4px}a{color:var(--red)}
+.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.stat b{display:block;font-size:22px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}.chip{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;margin:0 4px 4px 0;border:1px solid}
+.awake{color:var(--green);border-color:var(--green)}.asleep{color:var(--gray);border-color:var(--gray)}.busy{color:var(--amber);border-color:var(--amber)}.bad{color:var(--red);border-color:var(--red)}
+button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.small{font-size:12px}h2{font-size:16px;margin:28px 0 8px}.note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+</style><main>
+<h1>HCB previews</h1><div class="muted">Signed in as %USER% · refreshes every 20 seconds · Railway project data, prices from Railway's container rates</div>
+%BODY%</main>"""
+
+def page(user, body): return PAGE.replace("%USER%", html.escape(user)).replace("%BODY%", body)
+
+def render(user):
+    if not TOKEN:
+        return page(user, '<p class="note">Add a Railway workspace token as a <b>sealed</b> '
+                           '<code>RAILWAY_API_TOKEN</code> variable on the app service in this environment to turn the dashboard on.</p>')
+    try: d = load()
+    except Exception as e:
+        return page(user, f'<p class="note">Couldn\'t reach the Railway API: {html.escape(str(e))}</p>')
+    prs = [e for e in d["envs"] if e["pr"]]
+    awake = [e for e in d["envs"] if any(s in AWAKE for s, _ in e["services"].values())]
+    stats = [("Open PR previews", len(prs)), ("Awake now (billing compute)", len(awake)),
+             (f"Spent since {d['month']:%b} 1", money(d["spent"])), ("Projected this billing period", money(d["projected"]))]
+    out = ['<div class="stats">' + "".join(f'<div class="stat"><b>{v}</b><span class="muted">{k}</span></div>' for k, v in stats) + "</div>",
+           '<p class="muted small">Asleep previews only pay for disk (about $0.03 a month each). The Pro plan fee is $20 a month and includes $20 of usage.</p>',
+           '<div class="wrap"><table><tr><th>Preview</th><th>Status</th><th>Last deploy</th><th>Cost this month</th><th>Signed in</th><th></th></tr>']
+    for e in d["envs"]:
+        title = (f'<a href="https://github.com/{REPO}/pull/{e["pr"]}">#{e["pr"]}</a>' if e["pr"] else "<b>base</b>")
+        title += f' <span class="muted">{html.escape(e["branch"])}</span><div class="small muted">{html.escape(e["commit"][:70])}</div>'
+        chips = "".join(chip(n, s) for n, (s, _) in e["services"].items())
+        users = ", ".join(html.escape(u) for u in e["users"]) or '<span class="muted">nobody yet</span>'
+        actions = f'<a href="https://{html.escape(e["host"])}/">Open</a>' if e["host"] else ""
+        if any(s in AWAKE for s, _ in e["services"].values()):
+            actions += (f' <form method="post" action="/__dashboard/sleep" style="display:inline">'
+                        f'<input type="hidden" name="env" value="{html.escape(e["id"])}"><button>Sleep now</button></form>')
+        out.append(f'<tr><td>{title}</td><td>{chips}</td><td class="small">{ago(e["deployed"])}</td>'
+                   f'<td>{money(e["cost"])}</td><td class="small">{users}</td><td>{actions}</td></tr>')
+    allowed = sorted({u.strip() for u in os.environ.get("PREVIEW_ALLOWED_USERS", "").split(",") if u.strip()}, key=str.lower)
+    out.append('</table></div><h2>Who can get in</h2><p>' + (", ".join(html.escape(u) for u in allowed) or "Nobody yet.") +
+               '<br><span class="muted small">GitHub usernames in <code>PREVIEW_ALLOWED_USERS</code> on the base preview. '
+               'Everyone on the list can open every preview for now.</span></p><h2>Recent sign-ins</h2>')
+    if d["signins"]:
+        out.append('<div class="wrap"><table><tr><th>Who</th><th>Preview</th><th>When</th></tr>' + "".join(
+            f'<tr><td>{html.escape(s["login"])}</td><td>{html.escape(s["host"])}</td><td class="small">{ago(s["at"])}</td></tr>'
+            for s in d["signins"]) + "</table></div>")
+    else: out.append('<p class="muted">No sign-ins yet.</p>')
+    return page(user, "".join(out))
+
+def sleep_env(env_id):
+    d = load()
+    env = next((e for e in d["envs"] if e["id"] == env_id), None)  # only environments of this project
+    if not env: return False
+    for status, dep in env["services"].values():
+        if status in AWAKE and dep: gql("mutation($id: String!) { deploymentSleep(id: $id) }", {"id": dep})
+    _cache["at"] = 0
+    return True
+
+def handle(h, path, user):
+    if path == "/__dashboard" and h.command in ("GET", "HEAD"):
+        return h._html(200, render(user))
+    if path == "/__dashboard/sleep" and h.command == "POST" and TOKEN:
+        form = urllib.parse.parse_qs(h.rfile.read(int(h.headers.get("Content-Length") or 0)).decode())
+        try: sleep_env((form.get("env") or [""])[0])
+        except Exception as e: print("[dashboard] sleep failed:", e, flush=True)
+        return h._redirect("/__dashboard")
+    h._status(404)
