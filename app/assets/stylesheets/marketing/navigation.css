@@ -113,7 +113,13 @@
     margin-inline: -16px;
     padding-inline: 16px;
     scroll-padding-inline: 16px;
-    mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 16px,
+      black calc(100% - 16px),
+      transparent
+    );
     justify-content: space-between;
     gap: 22px;
   }

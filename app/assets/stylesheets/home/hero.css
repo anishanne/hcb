@@ -3,7 +3,9 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    --header-height: calc(var(--hcb-nav-height) + var(--hcb-welcome-height, 0px));
+    --header-height: calc(
+      var(--hcb-nav-height) + var(--hcb-welcome-height, 0px)
+    );
     min-height: calc(100vh - var(--header-height));
     min-height: calc(100svh - var(--header-height));
     overflow: clip;
@@ -779,6 +781,7 @@
       line-height: 1.2;
     }
     .hcb-guide p {
+      text-wrap: balance;
       grid-column: 1/-1;
       font-size: 15px;
       line-height: 1.35;
