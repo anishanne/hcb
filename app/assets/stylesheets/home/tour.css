@@ -230,9 +230,8 @@
   }
   .hcb-tile-sub {
     color: var(--hcb-muted);
-    font-size: var(--hcb-small);
-    text-wrap: pretty;
-    max-width: 37ch;
+    font-size: clamp(13.5px, 1.05cqw, 15px);
+    text-wrap: balance;
   }
   @container hcb-page (max-width:990px) {
     .hcb-columns {
@@ -251,9 +250,6 @@
     }
     .hcb-tile-name {
       font-size: clamp(16px, 2.23cqw, 21px);
-    }
-    .hcb-tile-sub {
-      font-size: clamp(13px, 1.65cqw, 17px);
     }
   }
   @container hcb-page (max-width:695px) {
