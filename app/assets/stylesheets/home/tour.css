@@ -100,10 +100,7 @@
     width: 1.08em;
     flex: none;
   }
-  .hcb-choice button[aria-expanded='true'] {
-    color: var(--hcb-link);
-  }
-  .hcb-choice button:hover {
+  .hcb-choice button:is([aria-expanded='true'], :hover, :focus-visible, :active) {
     color: var(--hcb-link);
   }
   .hcb-choice p {

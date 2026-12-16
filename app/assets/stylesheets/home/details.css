@@ -49,10 +49,6 @@
     font-weight: 700;
     min-height: 36px;
   }
-  .hcb-compare-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
   .hcb-compare {
     background: var(--hcb-white);
     padding: clamp(36px, 5.5cqw, 85px) 0;
@@ -666,13 +662,11 @@
     margin: auto;
   }
   .hcb-closing .btn {
-    background: #fff6eb;
+    --button-fill: #fff6eb;
+    --button-tint: black;
     color: #103985 !important;
     min-height: 48px;
     padding-inline: 1.4em;
-  }
-  .hcb-closing .btn:hover {
-    background: #d5e7ff;
   }
   .hcb-closing .hcb-closing-sub {
     margin: 18px auto 0;

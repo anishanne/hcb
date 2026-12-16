@@ -39,22 +39,61 @@ body.marketing {
 }
 
 body.marketing > :where(main, .hcb-subnav) .btn.bg-primary {
-  background-color: light-dark(#17171d, #fff6eb);
+  --button-fill: light-dark(#17171d, #fff6eb);
+  --button-tint: light-dark(white, black);
+  background-color: var(--button-fill);
   color: light-dark(#fff, #17171d) !important;
+
+  &:is(:hover, :focus-visible) {
+    background-color: color-mix(
+      in srgb,
+      var(--button-fill),
+      var(--button-tint) 8%
+    );
+  }
+
+  &:active {
+    background-color: color-mix(
+      in srgb,
+      var(--button-fill),
+      var(--button-tint) 14%
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color 125ms ease-in-out,
+      translate 125ms ease-in-out;
+
+    &:is(:hover, :focus-visible):not(:active) {
+      translate: 0 -1px;
+    }
+  }
 }
 
-body.marketing
-  > :where(main, .hcb-subnav)
-  .btn.bg-primary:is(:hover, :focus-visible) {
-  background-color: light-dark(#163a79, #d5e7ff);
-}
-
-body.marketing > :where(main, .hcb-subnav) .btn.bg-primary:active {
-  background-color: light-dark(#102b59, #a1c5ff);
+.marketing
+  :is(
+    .hcb-sub-apply,
+    #hcb-home
+      :is(
+        .hcb-link,
+        .hcb-foot-link,
+        .hcb-quick a,
+        .hcb-compare-link,
+        .hcb-enquiries a
+      ),
+    .ais-crosslink a,
+    .mk-faq__back,
+    .mk-faq-page__head p a,
+    .mk-faq-content p a
+  ):is(:hover, :focus-visible, :active) {
+  text-decoration: underline 1.5px currentColor;
+  text-underline-offset: 0.21em;
 }
 
 .marketing > :where(main, .hcb-subnav) :focus-visible {
-  outline-color: var(--hcb-link);
+  outline: 2px solid var(--hcb-link);
+  outline-offset: 3px;
 }
 
 .marketing > footer {

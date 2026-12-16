@@ -95,9 +95,6 @@
   font-weight: 600;
   text-decoration: none;
 }
-.hcb-sub-apply:hover {
-  text-decoration: underline;
-}
 @media (max-width: 1023px) {
   .hcb-subnav {
     background: var(--hcb-paper);

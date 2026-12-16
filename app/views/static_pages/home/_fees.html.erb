@@ -85,12 +85,9 @@
           </div>
         <% end %>
       </dl>
-      <p class="hcb-fine">
-        A lean nonprofit keeps its own books. A funder-ready nonprofit pays for outside accounting and an audit.
-        <span data-home--calculator-target="caveat" hidden>
-          Below <%= home_cost_range([presets.first[:raised]]) %>, we scale costs proportionally.
-          Fixed filing fees still apply.
-        </span>
+      <p class="hcb-fine" data-home--calculator-target="caveat" hidden>
+        Below <%= home_cost_range([presets.first[:raised]]) %>, we scale costs proportionally.
+        Fixed filing fees still apply.
       </p>
       <span class="sr-only" role="status" data-home--calculator-target="status" aria-atomic="true"></span>
     </div>

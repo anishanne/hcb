@@ -61,12 +61,6 @@
     align-items: center;
     gap: 0.24em;
   }
-  .hcb-link:hover,
-  .hcb-foot-link:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.21em;
-  }
   .hcb-ext {
     width: 0.84em;
     flex: none;
@@ -82,10 +76,6 @@
     align-items: center;
     gap: 0.26em;
     min-height: 25px;
-  }
-  .hcb-quick a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.21em;
   }
   .hcb-heading {
     position: relative;
@@ -494,8 +484,6 @@
   }
   .hcb-quick a {
     font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
   @container hcb-page (max-width:960px) {
     .hcb-lead {
