@@ -78,10 +78,12 @@
       </div>
     </div>
     <div class="gift-hint">The creator of this report has been reimbursed.</div>
-    <div class="gift-question">Payout information</div>
-    <div class="gift-payout">
-      <div>Payout method: <span>ACH Transfer</span></div>
-      <div>Recipient: <span>Sam Rivera</span></div>
+    <%# reimbursement/reports/conversation, visible to both Sam and the organizer %>
+    <div class="gift-question">Timeline</div>
+    <div class="gift-timeline">
+      <div><%= inline_icon "thumbsup" %> Alex L approved on behalf of Reboot</div>
+      <div><%= inline_icon "admin" %> HCB approved this report on behalf of the HCB team</div>
+      <div class="gift-payout"><%= inline_icon "payment-transfer" %> HCB initiated a $128.00 ACH transfer to Sam Rivera</div>
     </div>
   </div>
 <% end %>

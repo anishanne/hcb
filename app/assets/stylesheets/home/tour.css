@@ -100,7 +100,8 @@
     width: 1.08em;
     flex: none;
   }
-  .hcb-choice button:is([aria-expanded='true'], :hover, :focus-visible, :active) {
+  .hcb-choice
+    button:is([aria-expanded='true'], :hover, :focus-visible, :active) {
     color: var(--hcb-link);
   }
   .hcb-choice p {
@@ -121,11 +122,10 @@
     transition: background-color 0.36s ease;
     overflow: hidden;
   }
-  .hcb-demo[data-show='donations'] {
-    --hcb-accent: var(--hcb-link);
-  }
+  .hcb-demo[data-show='donations'],
+  .hcb-demo[data-show='contractors'],
   .hcb-demo[data-show='reimbursements'] {
-    --hcb-accent: var(--success);
+    --hcb-accent: var(--hcb-link);
   }
   .hcb-demo[data-show='books'] {
     --hcb-accent: var(--purple);
@@ -990,6 +990,12 @@
     color: light-dark(#103a5c, #e0eef9);
     font-weight: 600;
   }
+  .gift-buttons .btn,
+  [data-img='contractors'] .btn {
+    font-size: inherit;
+    height: auto;
+    line-height: 1.25;
+  }
   .gift-web .bg-success {
     color: #0a3327;
     background: #33d6a6;
@@ -1105,6 +1111,9 @@
     gap: 0.6em;
     justify-content: space-between;
   }
+  .gift-person .gift-stack {
+    grid-template-columns: max-content;
+  }
   .gift-person {
     margin-bottom: 0.5em;
     color: var(--gift-muted);
@@ -1145,7 +1154,8 @@
     overflow: hidden;
     border: 1px solid #ff8c37;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 40%;
+    /* Leave room for the memo and amount before sizing the receipt. */
+    grid-template-columns: minmax(0, 1fr) min(40%, 100% - 17em);
     column-gap: 1em;
   }
   .gift-expense .gift-draft {
@@ -1203,22 +1213,30 @@
     margin-top: 1.25em;
   }
   .gift-web .statset {
-    container: gift-stats / inline-size;
-    flex-flow: row wrap;
-    gap: 0.75em 0.5em;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5em;
+    text-align: center;
   }
   .gift-web .stat {
-    flex: 1 0 max-content;
     flex-direction: column;
+    justify-content: space-between;
     align-items: center;
     gap: 0.25em;
   }
-  .gift-web .stat__value {
-    font-size: 1.5em;
+  .gift-web .stat__label {
+    font-size: 0.92em;
+    text-wrap: balance;
   }
-  @container gift-stats (max-width: 27em) {
-    .gift-web .stat:first-child {
-      flex-basis: 100%;
+  .gift-web .stat__value {
+    font-size: 1.35em;
+  }
+  @container gift-tile (max-width: 410px) {
+    .gift-web .statset {
+      padding-inline: 0.45em;
+    }
+    .gift-web .stat__value {
+      font-size: 1.1em;
     }
   }
   .gift-hint {
@@ -1228,11 +1246,24 @@
     text-align: center;
     margin-bottom: 1.5em;
   }
-  .gift-payout > div {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    border-bottom: 1px solid var(--gift-line);
-    padding: 0.65em 0.4em;
+  .gift-timeline > div {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    margin-top: 0.85em;
+  }
+  .gift-timeline svg {
+    width: 2em;
+    padding: 0.25em;
+    border-radius: 0.65em;
+    color: white;
+    background: var(--success);
+  }
+  .gift-timeline > :nth-child(2) svg {
+    background: #ff8c37;
+  }
+  .gift-timeline .gift-payout svg {
+    background: var(--purple);
   }
   .gift-settings ul {
     padding-left: 1.4em;
@@ -1333,6 +1364,200 @@
     width: 1.35em;
     color: #8492a6;
   }
+  /* Contract setup, the contractor's checklist and invoice review. */
+  .gift-contract .gift-question,
+  .gift-onboarding .gift-question {
+    font-size: 1.25em;
+    margin-bottom: 0.45em;
+  }
+  .gift-contract .card {
+    padding: 0.75em;
+    margin-bottom: 1em;
+  }
+  .gift-recipient,
+  .gift-terms > div,
+  .gift-terms .gift-input,
+  .gift-task,
+  .gift-bank,
+  .gift-decision {
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+  }
+  .gift-recipient,
+  .gift-onboarding p,
+  .gift-invoice .gift-person + p,
+  .gift-rows > :nth-child(odd),
+  .gift-bank span {
+    color: var(--gift-muted);
+  }
+  .gift-recipient > span {
+    display: grid;
+    place-items: center;
+    background: #f1c40f;
+    border-radius: 50%;
+    width: 2.45em;
+    aspect-ratio: 1;
+    color: #382c00;
+  }
+  .gift-recipient strong,
+  .gift-invoice .gift-person strong {
+    color: var(--hcb-ink);
+    font-size: 1.25em;
+    line-height: 1.15;
+  }
+  .gift-recipient small,
+  .gift-task > :last-child {
+    margin-left: auto;
+  }
+  .gift-terms > div {
+    justify-content: space-between;
+    font-weight: 600;
+  }
+  .gift-terms > div + div {
+    border-top: 1px solid var(--gift-line);
+    margin-top: 0.5em;
+    padding-top: 0.5em;
+  }
+  .gift-terms .gift-input {
+    width: 67%;
+    justify-content: space-between;
+    white-space: nowrap;
+    font-size: 0.93em;
+  }
+  .gift-terms .gift-rate > div {
+    text-align: right;
+    color: var(--gift-muted);
+    font-size: 0.9em;
+    font-weight: 400;
+  }
+  .gift-rate-type {
+    width: fit-content;
+    margin: 0 0 0.35em auto;
+    background: var(--gift-line);
+    border-radius: 0.45em;
+    padding: 0.22em 0.15em 0.22em 0.65em;
+  }
+  .gift-rate-type span,
+  .gift-task .btn {
+    padding: 0.18em 0.55em;
+    border-radius: 0.35em;
+    color: white;
+    background: var(--hcb-blue);
+  }
+  .gift-terms .gift-rate .gift-input {
+    display: inline-flex;
+    justify-content: start;
+    width: 7em;
+    font-size: 1em;
+    color: var(--hcb-ink);
+  }
+  .gift-contract .gift-continue {
+    width: 100%;
+  }
+  .gift-onboarding p {
+    margin-bottom: 1.25em;
+  }
+  .gift-onboarding .card {
+    padding: 0.5em;
+  }
+  .gift-task {
+    padding: 0.65em 0.45em;
+    line-height: 1.3;
+  }
+  .gift-task:last-child {
+    margin-top: 0.45em;
+    border-top: 1px solid var(--gift-line);
+    padding-top: 1em;
+  }
+  .gift-task small {
+    display: block;
+    color: var(--gift-muted);
+    margin-top: 0.18em;
+  }
+  .gift-task:nth-child(n + 3) small strong,
+  .gift-rows u {
+    color: var(--hcb-link);
+  }
+  .gift-task .gift-stack {
+    place-items: center end;
+    flex: none;
+    font-size: 0.85em;
+    font-weight: 600;
+  }
+  .gift-number {
+    width: 1.6em;
+    line-height: 1.6;
+    text-align: center;
+    background: var(--gift-line);
+    border-radius: 50%;
+  }
+  .gift-task:last-child .gift-number {
+    background: transparent;
+  }
+  .gift-done {
+    color: light-dark(#137157, #33d6a6);
+  }
+  .gift-invoice {
+    max-width: 24em;
+  }
+  .gift-invoice .gift-person {
+    align-items: start;
+    margin-bottom: 0.25em;
+  }
+  .gift-invoice .badge {
+    color: light-dark(#9a4700, #ffbe83);
+    background: #ff8c3726;
+  }
+  .gift-rows {
+    display: grid;
+    grid-template-columns: minmax(min-content, 35%) minmax(0, 1fr);
+    gap: 0.65em;
+    margin-block: 1em;
+  }
+  .gift-decision {
+    margin-top: 1em;
+  }
+  .gift-decision .btn {
+    flex: 1;
+  }
+  .gift-decision .btn:last-child {
+    background: var(--gift-line);
+    color: inherit;
+  }
+  .gift-payment .gift-person {
+    padding-bottom: 0.8em;
+    border-bottom: 1px solid var(--gift-line);
+    color: inherit;
+    font-size: 1.1em;
+  }
+  .gift-payment .gift-rows {
+    margin-bottom: 0;
+  }
+  .gift-payment .gift-rows > :nth-child(even) {
+    overflow-wrap: anywhere;
+  }
+  .gift-bank {
+    gap: 0.25em;
+    flex-wrap: wrap;
+  }
+  .gift-bank svg {
+    width: 1.2em;
+  }
+  @container gift-tile (max-width: 480px) {
+    .gift-task {
+      gap: 0.45em;
+      padding-inline: 0.15em;
+    }
+    .gift-task .btn {
+      max-width: 8.8em;
+      text-align: center;
+    }
+    .gift-dates {
+      font-size: min(0.88em, 2.9cqw);
+    }
+  }
+
   .gift-controls {
     --hcb-text: #e0e6ed;
     --hcb-link: #a1c5ff;
@@ -1441,6 +1666,10 @@
     }
   }
   @container gift-tile (max-width: 325px) {
+    .gift-payment .gift-rows {
+      font-size: 0.95em;
+      gap: 0.5em;
+    }
     .gift-books .btn:first-child {
       margin-left: 0;
     }

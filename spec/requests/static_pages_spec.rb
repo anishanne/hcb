@@ -160,10 +160,12 @@ RSpec.describe "Static pages", type: :request do
     it "pairs each tour choice with its animation and links to the real ledger from Share your books" do
       get home_path
 
-      %w[donations cards reimbursements books].each do |panel|
+      %w[donations cards reimbursements contractors books].each do |panel|
         assert_select ".hcb-choice button[data-show=?][aria-controls=?]", panel, "hc-t-#{panel}"
         assert_select ".hcb-demo [data-img=?] [data-controller=home--story]", panel
       end
+      assert_select ".hcb-choice button[data-show=reimbursements]", text: /Reimburse volunteers/
+      assert_select ".hcb-choice button[data-show=contractors]", text: /Pay contractors/
       assert_select "#how-it-works a[href='https://hcb.hackclub.com/reboot']", count: 1
       assert_select "#hc-t-books a[href='https://hcb.hackclub.com/reboot']"
     end
