@@ -1,26 +1,36 @@
 import { Controller } from '@hotwired/stimulus'
+import { openModal } from '../../modal'
+
+const DISMISSED_KEY = 'hcb:welcome-dismissed'
 
 export default class extends Controller {
-  static targets = ['dialog', 'error']
+  static targets = ['dialog', 'error', 'welcome']
+
+  welcomeTargetConnected(welcome) {
+    welcome.querySelector('button').hidden = false
+    try {
+      welcome.hidden = sessionStorage.getItem(DISMISSED_KEY) === '1'
+    } catch {
+      // The banner still works when storage is disabled.
+    }
+  }
+
+  dismissWelcome() {
+    this.welcomeTarget.hidden = true
+    try {
+      sessionStorage.setItem(DISMISSED_KEY, '1')
+    } catch {
+      // Dismiss for this page only.
+    }
+  }
 
   connect() {
     if (
       this.dialogTarget.dataset.showOnLoad === 'true' ||
       location.hash === '#email'
     ) {
-      this.dialogTarget.showModal()
+      openModal(this.dialogTarget)
     }
-  }
-
-  open(event) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-
-    this.dialogTarget.showModal()
-    event.preventDefault()
-  }
-
-  close() {
-    this.dialogTarget.close()
   }
 
   invalid(event) {

@@ -1,14 +1,13 @@
 <%# locals: (home:) %>
 
-<% landing_path = signed_in? ? home_path : root_path %>
-<% sections_path = home ? "" : landing_path %>
+<% sections_path = home ? "" : marketing_home_path %>
 <% funders = action_name.in?(%w[funders funders_faq]) %>
 <% ai_safety = action_name.in?(%w[ai_safety ai_safety_grantmakers]) %>
 <nav class="hcb-subnav" aria-label="HCB sections"
      data-controller="<%= "home--navigation" if home %>"
      data-action="hashchange@window->home--navigation#reveal click@document->home--navigation#openEligibility">
   <div class="hcb-subnav-in">
-    <a class="hcb-sub-brand" href="<%= landing_path %>">
+    <a class="hcb-sub-brand" href="<%= marketing_home_path %>">
       <img src="<%= image_path "home/hcb.svg" %>" alt="">
       <span class="hcb-sub-word">HCB</span>
     </a>

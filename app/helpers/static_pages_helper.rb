@@ -3,6 +3,10 @@
 module StaticPagesHelper
   extend ActionView::Helpers::NumberHelper
 
+  def marketing_home_path
+    signed_in? ? home_path : root_path
+  end
+
   # Admin tools that aren't in the admin sidebar's nav. Sections marked
   # `sidebar` show as a collapsed section at the bottom of the sidebar; the
   # rest show on the admin homepage.

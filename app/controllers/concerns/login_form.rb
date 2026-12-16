@@ -9,5 +9,12 @@ module LoginForm
 
     @prefill_email = params[:email].presence || current_user(allow_unverified: true)&.email.presence
     @signup = params[:signup] == "true"
+    @login_title = if @login.for_application?
+                     "Verify your email"
+                   elsif @signup
+                     "Sign up for HCB"
+                   else
+                     "Sign in to HCB"
+                   end
   end
 end

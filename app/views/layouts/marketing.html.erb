@@ -1,17 +1,16 @@
 <% home = local_assigns.fetch(:home, false) %>
 <% turbo_page_requires_reload %>
 <!DOCTYPE html>
-<html lang="en" data-dark="<%= @is_dark %>" data-scroll-behavior="smooth">
+<html lang="en" data-dark="<%= @is_dark %>" data-theme="<%= cookies[:theme].presence_in(%w[light dark]) || "system" %>" data-scroll-behavior="smooth">
   <head>
-    <%# The guides also use app components for the interactive example ledger. %>
-    <%= render "layouts/head", bare: home, title_suffix: home ? "HCB – Fiscal sponsorship by Hack Club" : "HCB" %>
-    <%= javascript_include_tag "dark", "data-turbo-track": "reload" if home %>
+    <%= render "layouts/head", title_suffix: home ? "HCB – Fiscal sponsorship by Hack Club" : "HCB" %>
     <%= stylesheet_link_tag "marketing", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "home", "data-turbo-track": "reload" if home %>
   </head>
   <body class="marketing" data-turbo="false" data-controller="<%= "home--login" unless signed_in? %>">
     <a class="skip-to-content" href="#main">Skip to main content</a>
     <%= render "marketing/icons" %>
+    <%= render "static_pages/home/welcome_back" if home && returning_visitor? %>
     <%= render "marketing/nav", home: %>
     <%= render "application/flash" if home %>
     <main id="main" tabindex="-1">

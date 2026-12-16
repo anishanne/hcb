@@ -824,16 +824,32 @@
       overflow: visible;
     }
 
-    &:hover .ais-ledger__memo-btn {
-      text-decoration: underline;
+    &:hover,
+    &:has(.ais-ledger__memo-btn:focus-visible) {
+      &.transaction--negative {
+        background-color: rgba($red, 0.2);
+
+        html[data-dark='true'] & {
+          background-color: rgba(map-get($palette, error), 0.4);
+        }
+      }
+
+      &.transaction--positive {
+        background-color: rgba($green, 0.2);
+
+        html[data-dark='true'] & {
+          background-color: rgba($green, 0.4);
+        }
+      }
     }
 
-    &.transaction--negative:hover {
-      background-color: rgba($red, 0.175);
-    }
+    // The memo button activates the whole row, including on Enter.
+    &:has(.ais-ledger__memo-btn:focus-visible) {
+      @include focus-ring(inset);
 
-    &.transaction--positive:hover {
-      background-color: rgba($green, 0.2);
+      .ais-ledger__memo-btn {
+        outline: none;
+      }
     }
   }
 
@@ -860,12 +876,6 @@
     white-space: nowrap;
     display: inline-block;
     vertical-align: top;
-
-    &:focus-visible {
-      outline: 2px solid $blue;
-      outline-offset: 2px;
-      border-radius: 3px;
-    }
   }
 
   &__mobile-sub {
@@ -1120,22 +1130,6 @@
     }
 
     &__row {
-      &.transaction--positive {
-        background-color: rgba($green, 0.25);
-
-        &:hover {
-          background-color: rgba($green, 0.32);
-        }
-      }
-
-      &.transaction--negative {
-        background-color: rgba(map-get($palette, error), 0.25);
-
-        &:hover {
-          background-color: rgba(map-get($palette, error), 0.34);
-        }
-      }
-
       .list-badge {
         background-color: rgba(0, 0, 0, 0.15);
         border-color: rgba(255, 255, 255, 0.14);

@@ -31,12 +31,20 @@
         <button type="button" class="hcb-card-face" aria-label="Freeze sample card" aria-pressed="false" data-action="home--photos#toggleFreeze">
           <%= inline_icon "freeze", "aria-hidden": true %>
           <img src="<%= image_path "home/emburse-chip.svg" %>" alt="">
-          <span>•••• •••• •••• 2018</span>
+          <span class="hcb-card-number">•••• •••• •••• 2018</span>
           <strong>
             HACK CLUB
             <small>ACTIVE</small>
             <small>FROZEN</small>
           </strong>
+          <span class="hcb-card-caption" aria-hidden="true">
+            <%= inline_icon "freeze", "aria-hidden": true %>
+            <span class="hcb-card-ready">
+              Done using this card?
+              <span class="hcb-card-action"><span class="hcb-card-click">Click</span><span class="hcb-card-tap">Tap</span> to freeze.</span>
+            </span>
+            <span class="hcb-card-frozen">Frozen. Unfreeze anytime.</span>
+          </span>
         </button>
       </div>
       <div class="hcb-photo">

@@ -20,8 +20,26 @@ RSpec.describe "Funders landing page", type: :request do
       page = Nokogiri::HTML(response.body)
       expect(page.at_css("h1").text).to eq("Fund one project or an entire program.")
       expect(page.at_css(".ais-hero .ais-button")["href"]).to eq("#talk-to-us")
-      expect(page.at_css(".ais-hero .ais-button + .ais-crosslink a")["href"]).to eq("https://hackclub.com/fiscal-sponsorship")
+      assert_select ".ais-hero .ais-crosslink a[href=?]", root_path, text: "Explore fiscal sponsorship →"
+      assert_select "footer a[href=?]", root_path, text: "Fiscal sponsorship"
       expect(page.at_css("#reporting .ais-ledger__mode-badge").text).to eq("Read-only access")
+    end
+
+    it "follows the system theme unless the visitor chose a theme in HCB" do
+      get funders_path
+      assert_select "html[data-theme=system]"
+      assert_select "head link[rel=stylesheet][href*='marketing']"
+      assert_select "head script[src*='/dark']", count: 1
+
+      cookies[:theme] = "dark"
+      get funders_path
+      assert_select "html[data-theme=dark][data-dark=true]"
+      assert_select "meta[name=theme-color][content='#17171d']"
+
+      cookies[:theme] = "light"
+      cookies[:system_preference] = "dark"
+      get funders_path
+      assert_select "html[data-theme=light][data-dark=false]"
     end
 
     it "links to each visible guide section with and without the FAQ" do
@@ -110,6 +128,8 @@ RSpec.describe "Funders landing page", type: :request do
       expect(response).to have_http_status(:ok)
       assert_select ".hcb-subnav a[href=?]", root_path, text: "Dashboard"
       assert_select ".hcb-subnav a[href=?]", home_path(anchor: "fees")
+      assert_select ".ais-hero .ais-crosslink a[href=?]", home_path, text: "Explore fiscal sponsorship →"
+      assert_select "footer a[href=?]", home_path, text: "Fiscal sponsorship"
       assert_select "#home-login", count: 0
     end
   end

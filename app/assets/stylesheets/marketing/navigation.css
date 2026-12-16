@@ -20,7 +20,7 @@
   gap: 16px;
   box-sizing: border-box;
 }
-.hcb-sub-brand {
+.hcb-subnav .hcb-sub-brand {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -225,5 +225,63 @@
   .hcb-sub-signin {
     padding-inline: 7px;
     gap: 2px;
+  }
+}
+
+body:has(> .hcb-welcome:not([hidden])) {
+  --hcb-welcome-height: 44px;
+}
+
+.hcb-welcome:not([hidden]) {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 5px;
+  padding-inline: 44px;
+  min-height: var(--hcb-welcome-height);
+  background: var(--hcb-blue);
+  color: var(--paper);
+  font-size: clamp(15px, 4vw, 17px);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    font-weight: 700;
+    color: inherit;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  button:not([hidden]) {
+    position: absolute;
+    right: calc(max(0px, (100% - 1540px) / 2) + clamp(12px, 4vw, 55px) - 12px);
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: none;
+    color: inherit;
+    border: 0;
+    cursor: pointer;
+  }
+
+  button:hover svg {
+    background: #ffffff26;
+    box-shadow: 0 0 0 5px #ffffff26;
+    border-radius: 50%;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
   }
 }

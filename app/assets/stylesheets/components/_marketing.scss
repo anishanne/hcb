@@ -1,3 +1,15 @@
+// Keep the sign-in dialog in the app's typeface on marketing pages.
+.modal.home-login {
+  font-family: $font-family;
+  line-height: 1.5;
+  color: light-dark($black, $smoke);
+
+  #email-error:not(:empty) {
+    margin-top: 0.5rem;
+    color: var(--hcb-link);
+  }
+}
+
 // The guides use the shared marketing theme alongside the app's example ledger.
 .marketing main {
   --small: 1rem;

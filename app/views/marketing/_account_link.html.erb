@@ -1,4 +1,4 @@
-<%# locals: (css_class: nil, arrow: false) %>
+<%# locals: (css_class: nil, arrow: false, sign_in_label: "Sign in") %>
 
 <%# Keep a working link to the full sign-in page if JavaScript is unavailable. %>
 <% if signed_in? %>
@@ -10,8 +10,8 @@
 <%= link_to destination,
       class: css_class,
       aria: ({ haspopup: "dialog", controls: "home-login" } if dialog),
-      data: ({ action: "home--login#open" } if dialog) do %>
-  <%= signed_in? ? "Dashboard" : "Sign in" %>
+      data: ({ modal: "home-login" } if dialog) do %>
+  <%= signed_in? ? "Dashboard" : sign_in_label %>
   <% if arrow %>
     <svg width="16" height="16" aria-hidden="true"><use href="#hcb-rt" /></svg>
   <% end %>

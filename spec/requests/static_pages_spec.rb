@@ -23,14 +23,31 @@ RSpec.describe "Static pages", type: :request do
       assert_select "h1", text: /Raise more through\s+fiscal sponsorship/
       assert_select "a[href=?]", new_application_path
       assert_select ".hcb-hero form", count: 0
+      assert_select ".hcb-welcome", count: 0
       assert_select ".hcb-sub-signin[href=?][aria-controls=home-login]", auth_users_path, text: "Sign in"
       assert_select ".hcb-sub-signin use[href='#hcb-rt']"
       assert_select ".hcb-guide-cta use[href='#hcb-rt']"
-      assert_select "a[href=?]", auth_users_path(signup: true), count: 0
+      assert_select "#home-login.modal .eyebrow", text: "Hack Club"
+      assert_select "#home-login #login-title.text-primary", text: "Sign in to HCB"
+      assert_select "#home-login a[href=?]", auth_users_path(signup: true), text: "Sign up"
+      assert_select "#home-login button.btn[type=submit]", text: "Continue"
+      assert_select "#home-login button[data-modal-close]"
+      assert_select ".hcb-sub-signin[data-modal=home-login]"
       assert_select "dialog#home-login[data-show-on-load=false] form[action=?] input[type=email][required]", logins_path
       assert_select "a[aria-controls=home-login]", count: 3
       assert_select "input[name=remember_me]"
       expect(response.body).to include("HCB Visa® Commercial cards are powered by Stripe and issued by Celtic Bank.")
+    end
+
+    it "offers the sign-in dialog to visitors with a leftover session cookie" do
+      cookies[:session_token] = "expired"
+      get root_path
+
+      assert_select "section.hcb-welcome[aria-label='Welcome back']" do
+        assert_select "a[href=?][data-modal=home-login]", auth_users_path, text: "Sign in to HCB"
+        assert_select "button[aria-label='Dismiss sign-in reminder']"
+      end
+      assert_select "#home-login[data-show-on-load=false]"
     end
 
     it "presents the funder and AI safety guides as internal pages" do
@@ -80,9 +97,18 @@ RSpec.describe "Static pages", type: :request do
 
       post complete_login_path(login), params: { method: "email", login_code: user.login_codes.last.code }
       expect(response).to redirect_to(root_path)
+      marker = Array(response.headers["set-cookie"]).find { |cookie| cookie.start_with?("hcb_signed_in_before=") }
+      expect(marker).to start_with("hcb_signed_in_before=1;")
+      expect(marker.downcase).to include("expires=", "httponly", "samesite=lax")
       follow_redirect!
       assert_select "h1", text: /Welcome to HCB/
-      assert_select ".home-login", count: 0
+      assert_select ".home-login, .hcb-welcome", count: 0
+      assert_select ".menu__content a[href=?]", home_path, text: "HCB home page"
+
+      delete logout_users_path
+      follow_redirect!
+      expect(cookies["session_token"]).to be_blank
+      assert_select ".hcb-welcome a[href=?]", auth_users_path, text: "Sign in to HCB"
     end
   end
 
@@ -93,8 +119,19 @@ RSpec.describe "Static pages", type: :request do
       expect(response).to have_http_status(:ok)
       assert_select "h1", text: /Raise more through\s+fiscal sponsorship/
       assert_select ".hcb-subnav a[href='#fees']", text: "Pricing"
+      assert_select ".hcb-welcome", count: 0
       assert_select "#home-login form[action=?] input[name=remember_me]", logins_path
-      assert_select "button[aria-label='Freeze sample card'][aria-pressed=false]"
+      assert_select "button[aria-label='Freeze sample card'][aria-pressed=false]" do
+        assert_select ".hcb-card-ready", text: /Done using this card/
+        assert_select ".hcb-card-frozen", text: "Frozen. Unfreeze anytime."
+      end
+    end
+
+    it "welcomes returning visitors without a session token" do
+      cookies[:hcb_signed_in_before] = "1"
+      get home_path
+
+      assert_select ".hcb-welcome a[href=?][data-modal=home-login]", auth_users_path, text: "Sign in to HCB"
     end
 
     it "offers the dashboard and Apply without a login form to signed-in users" do
@@ -102,9 +139,11 @@ RSpec.describe "Static pages", type: :request do
       session = create(:user_session, user:, verified: true, expiration_at: 1.hour.from_now)
       allow_any_instance_of(SessionsHelper).to receive(:find_current_session).and_return(session)
 
+      cookies[:hcb_signed_in_before] = "1"
       get home_path
 
       expect(response).to have_http_status(:ok)
+      assert_select ".hcb-welcome", count: 0
       assert_select "h1", text: /Raise more through\s+fiscal sponsorship/
       assert_select ".hcb-subnav a[href=?]", root_path, text: "Dashboard"
       assert_select ".hcb-sub-signin use[href='#hcb-rt']"
