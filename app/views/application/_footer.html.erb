@@ -4,6 +4,11 @@
   </p>
   <p class="text-xs text-center">
     HCB Visa® Commercial cards are powered by Stripe and issued by Celtic Bank.
+    <% if local_assigns[:marketing] %>
+      Banking services provided by Column N.A., Member FDIC.
+      <br>
+      HCB is a program of The Hack Foundation (d.b.a. Hack Club), a 501(c)(3) nonprofit (EIN: 81-2908499).
+    <% end %>
   </p>
 
   <% if !Rails.env.production? || auditor_signed_in? %>
@@ -26,6 +31,10 @@
       <% end %>
       <%# Only link to GitHub if the build is not dirty. Otherwise, just show build info with no link. %>
       <%= link_to_if !Build.commit_dirty?, build_info, "#{Rails.configuration.constants.github_url}/commit/#{Build.commit_hash}", target: "_blank" %>
+      •
+    <% end %>
+    <% if local_assigns[:marketing] %>
+      <%= link_to "Fiscal sponsorship", marketing_home_path %>
       •
     <% end %>
     <%= link_to "Help", "https://help.hcb.hackclub.com", target: "_blank", rel: "noopener" %>

@@ -3,127 +3,47 @@
   --hcb-frost: url('<%= asset_path "card-frost.png" %>');
   --hcb-robot: url('<%= asset_path "applications/projects/green-mountain-robotics.webp" %>');
   --hcb-forum: url('/hcb-home/ai-security-forum.webp');
-  display: block;
-  width: 100%;
-  margin: 0;
-  color: var(--hcb-ink);
-  font: 400 16px/1.35 var(--font-serif);
-  text-align: left;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-#hcb-home * {
-  box-sizing: border-box;
-}
-#hcb-home
-  :is(
-    p,
-    h1,
-    h2,
-    h3,
-    h4,
-    figure,
-    blockquote,
-    nav,
-    header,
-    footer,
-    article,
-    section,
-    ul,
-    ol,
-    li,
-    dl,
-    dd,
-    dt,
-    details,
-    summary
-  ) {
-  margin: 0;
-  padding: 0;
-  font: inherit;
-  letter-spacing: inherit;
-  color: inherit;
-  border: 0;
-}
-#hcb-home a {
-  color: inherit;
-  text-decoration: none;
-}
-#hcb-home :is(a, button, input, summary) {
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-#hcb-home button {
-  background: none;
-  border: 0;
-  font: inherit;
-  letter-spacing: inherit;
-  color: inherit;
-  padding: 0;
-}
-/* Use Phantom Sans for controls, comparison data and supporting text. */
-#hcb-home
-  :is(
-    button,
-    summary,
-    nav,
-    .hcb-act,
-    .hcb-quick,
-    .hcb-foot-link,
-    .hcb-mini-foot,
-    .hcb-compare-link,
-    .hcb-calculator,
-    .hcb-closing-sec,
-    .hcb-tile,
-    .hcb-contacts,
-    .hcb-compare tbody,
-    .hcb-choice-panel,
-    .hcb-acc-body,
-    .hcb-notice
-  ) {
-  font-family: var(--font-phantom);
-}
-#hcb-home :is(a, button, summary, input) {
-  cursor: var(--cursor-interaction, pointer);
-}
-#hcb-home :is(img, svg) {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-#hcb-home [hidden] {
-  display: none !important;
-}
-#hcb-home article {
-  isolation: isolate;
-  overflow: clip;
-  background: var(--hcb-paper);
-}
-#hcb-home {
   --px: min(1cqw, 15.4px);
+  --hcb-space: clamp(56px, 6.25cqw, 96px);
+  --hcb-prose: 1.125rem;
+  --hcb-small: 1rem;
+
+  :is(figure, blockquote, ul, ol, dl, dd) {
+    margin: 0;
+    padding: 0;
+  }
+  a:not(.btn, .link-reset) {
+    color: var(--hcb-link);
+    text-decoration: none;
+  }
+  button:where(:not(.btn)) {
+    background: none;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    padding: 0;
+    cursor: pointer;
+  }
+  :is(img, svg) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  svg[fill='none'] {
+    fill: none;
+  }
+  article {
+    isolation: isolate;
+    overflow: clip;
+  }
   .hcb-wrap {
     width: 86%;
     max-width: 1230px;
     margin-inline: auto;
   }
-}
-#hcb-home {
-  & article {
-    --hcb-space: clamp(56px, 6.25cqw, 96px);
-    --hcb-prose: clamp(17px, 1.52cqw, 22px);
-    --hcb-small: clamp(15px, 1.25cqw, 18px);
-  }
-  /* Use Zarathustra for display headings. */
-  :is(h1, h2) {
-    --font-serif: var(--display-face);
-    font-family: var(--display-face);
-    font-weight: var(--display-weight);
-  }
-
   .hcb-title {
-    font-size: clamp(36px, 4.4cqw, 66px);
-    line-height: 1.06;
-    text-wrap: balance;
+    font-size: 2rem;
+    font-weight: 700;
   }
   .hcb-prose {
     font-size: var(--hcb-prose);
@@ -137,9 +57,6 @@
   :is(.hcb-tour, .hcb-compare, .hcb-about) {
     background: var(--hcb-white);
   }
-  :is(.hcb-projects, .hcb-questions, .hcb-closing) {
-    background: var(--hcb-paper);
-  }
   :is(.hcb-projects, .hcb-questions, .hcb-about, .hcb-closing) {
     border-top: 1px solid var(--hcb-line);
   }
@@ -150,14 +67,11 @@
   }
   @container hcb-page (max-width:695px) {
     & article {
-      --hcb-space: clamp(44px, 11.5cqw, 64px);
+      --hcb-space: 44px;
+      --hcb-prose: 1rem;
     }
     .hcb-wrap {
       width: calc(100% - 40px);
     }
-    .hcb-title {
-      font-size: clamp(31px, 9.35cqw, 46px);
-    }
   }
-
 }

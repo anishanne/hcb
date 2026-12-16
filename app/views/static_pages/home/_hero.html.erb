@@ -3,7 +3,7 @@
 <section class="hcb-hero" id="apply" aria-label="Fiscal sponsorship by Hack Club">
   <div class="hcb-hero-in">
     <div class="hcb-heading">
-      <h1>
+      <h1 class="text-3xl md:text-4xl lg:text-5xl xl:text-6xl">
         <span>Raise more through</span>
         <span>fiscal sponsorship</span>
       </h1>
@@ -11,7 +11,7 @@
         With HCB, you can accept grants and donations without starting your own 501(c)(3) nonprofit.
       </p>
       <div class="hcb-act">
-        <a class="hcb-btn" href="<%= new_application_path %>">
+        <a class="btn bg-primary gap-2" href="<%= new_application_path %>">
           Apply now
           <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-rt" /></svg>
         </a>
@@ -60,7 +60,7 @@
   </div>
   <section class="hcb-proof" data-controller="home--marquee" id="funder-ready">
     <h2 class="hcb-wrap" id="hc-proof-title">These funders work with HCB.</h2>
-    <button type="button" class="hcb-motion" aria-label="Pause funder logos">
+    <button type="button" class="hcb-motion btn" aria-label="Pause funder logos">
       <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
         <path d="M3 2h4v12H3zm6 0h4v12H9z" />
       </svg>
@@ -84,7 +84,7 @@
       </ul>
     </div>
   </section>
-  <a class="hcb-guide hcb-wrap" href="<%= ai_safety_path %>">
+  <a class="hcb-guide hcb-wrap card card--hover link-reset" href="<%= ai_safety_path %>">
     <svg
       class="hcb-orbit"
       aria-hidden="true"

@@ -8,8 +8,8 @@
      data-action="hashchange@window->home--navigation#reveal click@document->home--navigation#openEligibility">
   <div class="hcb-subnav-in">
     <a class="hcb-sub-brand" href="<%= marketing_home_path %>">
-      <img src="<%= image_path "home/hcb.svg" %>" alt="">
-      <span class="hcb-sub-word">HCB</span>
+      <img src="/brand/hcb-icon-icon-original.svg" alt="">
+      <span class="sr-only sm:not-sr-only text-xl font-bold tracking-tight">HCB</span>
     </a>
     <div class="hcb-sub-links">
       <div class="hcb-sub-sections">
@@ -27,7 +27,7 @@
     </div>
     <div class="hcb-sub-end">
       <a class="hcb-sub-apply" href="<%= new_application_path %>">Apply</a>
-      <%= render "marketing/account_link", css_class: "hcb-sub-signin", arrow: true %>
+      <%= render "marketing/account_link", css_class: "hcb-sub-signin btn bg-primary", arrow: true %>
     </div>
   </div>
 </nav>

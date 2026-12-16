@@ -51,8 +51,6 @@ export default class extends Controller {
     const raised = input.valueAsNumber
     const { fee, net, other, nonprofit } = estimate(raised)
     const amount = dollars.format(raised)
-    const progress = (raised - input.min) / (input.max - input.min)
-    input.style.setProperty('--progress', `${100 * progress}%`)
     input.setAttribute('aria-valuetext', amount)
     this.raisedTarget.textContent = amount
     this.exampleTarget.textContent = amount

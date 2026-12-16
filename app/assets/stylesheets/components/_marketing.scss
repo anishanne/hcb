@@ -12,10 +12,10 @@
 
 // The guides use the shared marketing theme alongside the app's example ledger.
 .marketing main {
-  --small: 1rem;
-  --text: 1.125rem;
-  --lead: clamp(1.125rem, 1.6vw, 1.375rem);
-  --heading: clamp(2rem, 3.2vw, 3rem);
+  --small: 0.875rem;
+  --text: 1rem;
+  --lead: 1.25rem;
+  --heading: 2rem;
   --section: clamp(40px, 5vw, 72px);
   --quiet: color-mix(in srgb, var(--hcb-ink) 6%, var(--hcb-white));
   font-size: var(--text);
@@ -23,23 +23,7 @@
   color: var(--hcb-ink);
 
   :is(h1, h2) {
-    font-family: var(--display-face);
-    font-weight: var(--display-weight);
-    line-height: 1.08;
     text-wrap: balance;
-  }
-  h1 {
-    font-size: clamp(2.25rem, 4.3vw, 4.25rem);
-    letter-spacing: -0.012em;
-  }
-  h3 {
-    font-weight: 600;
-  }
-  a:focus-visible,
-  button:focus-visible,
-  summary:focus-visible {
-    outline: 2px solid var(--hcb-link);
-    outline-offset: 4px;
   }
 }
 
@@ -47,7 +31,6 @@
   margin: 0;
   border: 0;
   padding: 0;
-  letter-spacing: normal;
 }
 
 .ais-wrap {
@@ -60,16 +43,16 @@
 }
 
 .mk-faq-page__head {
-  background: var(--hcb-sky);
+  background: var(--hcb-white);
   padding-block: var(--section) calc(var(--section) + 32px);
   p {
     max-width: 68ch;
     margin-top: 20px;
     font-size: var(--lead);
-    color: var(--hcb-hero-copy);
+    color: var(--hcb-text);
   }
   a {
-    color: inherit;
+    color: var(--hcb-link);
     font-weight: 600;
     text-underline-offset: 3px;
   }
@@ -81,14 +64,6 @@
       text-decoration: underline;
     }
   }
-}
-
-.mk-vh {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
 }
 
 .marketing-form {
@@ -143,62 +118,6 @@
     0 6px 11px -7px rgba($black, 0.32);
 }
 
-// Closing note under the comparison table: invites funders who already give through a
-// DAF or foundation to use HCB alongside it (not instead of it). A left-aligned callout
-// card with a bold hook so it reads as an aside, not another paragraph of body copy.
-.mk-compare-note {
-  margin: 28px 0 0;
-  padding: 20px 24px;
-  text-align: left;
-  background: var(--hcb-white);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-border-sm);
-
-  &__lead {
-    margin: 0 0 4px;
-    font-weight: 600;
-    font-size: 1.05rem;
-    color: var(--hcb-ink);
-  }
-
-  &__body {
-    margin: 0;
-    color: var(--hcb-text);
-    line-height: 1.6;
-  }
-
-  // Variant with the team avatar cluster (the FAQ page's "didn't find your answer" card).
-  &--team {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-
-    @media (max-width: 480px) {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
-}
-
-// Compact overlapping avatar cluster (mirrors the app's `.avatar-row`: faces overlap, separated by
-// a white ring). Decorative, so the images carry empty alt and the wrapper is aria-hidden.
-.mk-avatar-stack {
-  display: flex;
-  flex: 0 0 auto;
-
-  &__img {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    object-fit: cover;
-    box-shadow: 0 0 0 2px var(--hcb-white);
-
-    & + & {
-      margin-left: -10px;
-    }
-  }
-}
-
 .mk-table {
   width: 100%;
   table-layout: fixed;
@@ -248,7 +167,7 @@
     color: var(--hcb-ink);
 
     strong {
-      color: var(--hcb-link); // deeper red so values clear AA on the tint
+      color: var(--hcb-ink);
     }
   }
 
@@ -441,7 +360,7 @@
   .mk-table tbody td.mk-table__hcb {
     background: rgba($red, 0.06);
     border-color: rgba($red, 0.22);
-    color: var(--hcb-link);
+    color: var(--hcb-ink);
 
     &::before {
       color: var(--hcb-link);
@@ -784,7 +703,7 @@
 }
 
 .mk-faq__topic-num {
-  font: 600 1rem var(--font-phantom);
+  font-size: 1rem;
   color: var(--hcb-link);
 }
 

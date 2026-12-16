@@ -8,31 +8,10 @@
           loading="lazy"
           src="<%= image_path "home/hack-club.webp" %>"
           alt="Teenagers gathered around a long worktable at a Hack Club event">
-        <svg class="hcb-tag" aria-hidden="true" viewBox="0 0 155 59">
-          <rect
-            x="2"
-            y="2"
-            width="151"
-            height="55"
-            rx="27.5"
-            fill="light-dark(#2a54dd,#34363b)"
-            stroke="#fff"
-            stroke-width="4" />
-          <path
-            d="M27 21 18 29l9 8m16-16 9 8-9 8M38 17l-7 24"
-            stroke="#fff"
-            fill="none"
-            stroke-width="3.2"
-            stroke-linecap="round"
-            stroke-linejoin="round" />
-          <text
-            x="60"
-            y="35"
-            style="font: 700 15px var(--font-phantom); letter-spacing: -0.45px"
-            fill="white">
-            Open source
-          </text>
-        </svg>
+        <span class="hcb-tag badge badge-large">
+          <%= inline_icon "code", size: 20 %>
+          Open source
+        </span>
       </div>
       <div class="hcb-summary">
         <h2 class="hcb-title">Run by The Hack Foundation.</h2>
@@ -61,38 +40,20 @@
 <section class="hcb-closing" aria-label="Apply for fiscal sponsorship">
   <div class="hcb-wrap">
     <div class="hcb-closing-inner">
-      <h2 class="hcb-title">
-        <span>Apply before your</span>
-        <span>next grant deadline.</span>
-      </h2>
+      <h2 class="hcb-title">Apply before your next grant deadline.</h2>
       <p class="hcb-prose hcb-closing-sub">
         Tell us what you’re building and who’s funding it. We’ll help you get ready to accept grants.
       </p>
       <div class="hcb-closing-actions">
-        <a class="hcb-btn" href="<%= new_application_path %>">
+        <a class="btn bg-primary gap-2" href="<%= new_application_path %>">
           Apply now
           <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-rt" /></svg>
         </a>
-        <a class="hcb-closing-sec" href="<%= ai_safety_path %>">
+        <a class="hcb-foot-link font-bold" href="<%= ai_safety_path %>">
           For AI safety
           <svg class="hcb-arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-rt" /></svg>
         </a>
       </div>
-      <nav class="hcb-closing-links" aria-label="More from HCB">
-        <a href="<%= funders_path %>">
-          For funders
-          <svg class="hcb-arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-rt" /></svg>
-        </a>
-        <a href="https://hackclub.com/fiscal-sponsorship/open-source">
-          Open source
-          <svg class="hcb-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
-        </a>
-        <a href="<%= docs_api_index_path %>">
-          HCB API
-          <svg class="hcb-arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-rt" /></svg>
-        </a>
-        <%= render "marketing/account_link", arrow: true %>
-      </nav>
     </div>
   </div>
 </section>

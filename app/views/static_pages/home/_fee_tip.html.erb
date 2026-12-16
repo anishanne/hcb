@@ -1,0 +1,12 @@
+<%# locals: (label:, id:) %>
+
+<span data-controller="menu" data-menu-placement-value="top-start" data-menu-content-id-value="<%= id %>-popover">
+  <button type="button" class="hcb-tip" aria-expanded="false" aria-describedby="<%= id %>"
+          data-menu-target="toggle"
+          data-action="mouseenter->menu#open mouseleave->menu#close focus->menu#open blur->menu#close click->menu#open">
+    <%= label %>
+  </button>
+  <span id="<%= id %>" role="tooltip" data-menu-target="content" class="menu__content menu__content--2 !min-w-0 w-80 !p-3">
+    <%= yield %>
+  </span>
+</span>
