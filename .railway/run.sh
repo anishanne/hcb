@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Railway entry: dev-mode HCB on loopback, public traffic only through the sign-in proxy on $PORT.
+# Railway entry: dev-mode HCB on loopback behind proxy.py on $PORT, which only the gate service can reach.
 set -e
 cd /app
 INNER=5000

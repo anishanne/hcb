@@ -1,4 +1,4 @@
-# Preview dashboard at /__dashboard on the base preview (AUTH_HOST), behind the same GitHub sign-in.
+# Preview dashboard at /__dashboard on the base preview, behind its gate (GitHub sign-in).
 # Shows every preview environment, whether it is awake (billing for compute) or asleep, what it has
 # cost this month, who signed in to it, and a button to put it to sleep now.
 # Needs RAILWAY_API_TOKEN: a Railway workspace token. Set it sealed, so PR environments don't copy it.
@@ -33,9 +33,8 @@ def load():
     month = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     d = gql("""query($p: String!, $e: String!) {
       project(id: $p) { environments { edges { node { id name createdAt serviceInstances { edges { node {
-        serviceName domains { serviceDomains { domain } } latestDeployment { id status createdAt meta } } } } } } } }
-      environmentLogs(environmentId: $e, filter: "\\"[signin]\\"", beforeLimit: 500) { timestamp message }
-    }""", {"p": PROJECT, "e": BASE_ENV})
+        serviceId serviceName domains { serviceDomains { domain } } latestDeployment { id status createdAt meta } } } } } } } }
+    }""", {"p": PROJECT})
     m = "measurements: [CPU_USAGE, MEMORY_USAGE_GB, DISK_USAGE_GB, NETWORK_TX_GB]"
     # The usage queries sometimes answer "Not Authorized" when asked together; ask separately and show n/a on failure.
     try: d["usage"] = gql(f"""query($p: String!, $s: DateTime!) {{ usage(projectId: $p, {m}, groupBy: [ENVIRONMENT_ID],
@@ -43,16 +42,26 @@ def load():
     except Exception as e: print("[dashboard] usage:", e, flush=True); d["usage"] = None
     try: d["estimatedUsage"] = gql(f"query($p: String!) {{ estimatedUsage(projectId: $p, {m}) {{ measurement estimatedValue }} }}", {"p": PROJECT})["estimatedUsage"]
     except Exception as e: print("[dashboard] estimate:", e, flush=True); d["estimatedUsage"] = None
-    signins = []
-    for l in d["environmentLogs"]:
-        m = re.match(r"\[signin\] (\S+) (\S+)", l["message"])
-        if m: signins.append({"login": m[1], "host": m[2], "at": l["timestamp"]})
+    signins, allowed = [], []
+    for e in d["project"]["environments"]["edges"]:  # each preview's gate (oauth2-proxy) logs its own sign-ins
+        try: logs = gql("query($e: String!) { environmentLogs(environmentId: $e, filter: \"AuthSuccess\", beforeLimit: 100) { timestamp message } }",
+                        {"e": e["node"]["id"]})["environmentLogs"]
+        except Exception as err: print("[dashboard] logs:", err, flush=True); logs = []
+        for l in logs:
+            m = re.search(r"\buser:(\S+)", l["message"])
+            if m: signins.append({"login": m[1], "env": e["node"]["name"], "at": l["timestamp"]})
+        if e["node"]["id"] == BASE_ENV:
+            gate = next((s["node"]["serviceId"] for s in e["node"]["serviceInstances"]["edges"] if s["node"]["serviceName"] == "gate"), None)
+            try: allowed = gql("query($p: String!, $e: String!, $s: String!) { variables(projectId: $p, environmentId: $e, serviceId: $s) }",
+                               {"p": PROJECT, "e": BASE_ENV, "s": gate})["variables"].get("OAUTH2_PROXY_GITHUB_USERS", "").split(",") if gate else []
+            except Exception as err: print("[dashboard] access list:", err, flush=True)
+    signins.sort(key=lambda x: x["at"])
     envs = []
     for e in d["project"]["environments"]["edges"]:
         e = e["node"]; svcs = {s["node"]["serviceName"]: s["node"] for s in e["serviceInstances"]["edges"]}
-        app = svcs.get("app") or {}
+        app, gate = svcs.get("app") or {}, svcs.get("gate") or {}
         dep = app.get("latestDeployment") or {}
-        domains = [x["domain"] for x in (app.get("domains") or {}).get("serviceDomains", [])]
+        domains = [x["domain"] for x in (gate.get("domains") or {}).get("serviceDomains", [])]  # the gate is the only public way in
         host = domains[0] if domains else ""
         pr = re.search(r"pr-(\d+)$", e["name"])
         envs.append({
@@ -62,10 +71,10 @@ def load():
             "services": {n: ((s.get("latestDeployment") or {}).get("status", "NONE"), (s.get("latestDeployment") or {}).get("id"))
                          for n, s in sorted(svcs.items())},
             "cost": cost([u for u in d["usage"] if u["tags"]["environmentId"] == e["id"]], "value") if d["usage"] is not None else None,
-            "users": sorted({s["login"] for s in signins if s["host"] == host}),
+            "users": sorted({s["login"] for s in signins if s["env"] == e["name"]}),
         })
     envs.sort(key=lambda x: (x["pr"] is not None, -(x["pr"] or 0)))
-    data = {"envs": envs, "signins": signins[::-1][:50], "month": month,
+    data = {"envs": envs, "signins": signins[::-1][:50], "month": month, "allowed": sorted({u.strip() for u in allowed if u.strip()}, key=str.lower),
             "spent": cost(d["usage"], "value") if d["usage"] is not None else None,
             "projected": cost(d["estimatedUsage"], "estimatedValue") if d["estimatedUsage"] is not None else None}
     _cache.update(at=time.time(), data=data)
@@ -128,13 +137,14 @@ def render(user):
                         f'<input type="hidden" name="env" value="{html.escape(e["id"])}"><button>Sleep now</button></form>')
         out.append(f'<tr><td>{title}</td><td>{chips}</td><td class="small">{ago(e["deployed"])}</td>'
                    f'<td>{money(e["cost"])}</td><td class="small">{users}</td><td>{actions}</td></tr>')
-    allowed = sorted({u.strip() for u in os.environ.get("PREVIEW_ALLOWED_USERS", "").split(",") if u.strip()}, key=str.lower)
+    allowed = d["allowed"]
     out.append('</table></div><h2>Who can get in</h2><p>' + (", ".join(html.escape(u) for u in allowed) or "Nobody yet.") +
-               '<br><span class="muted small">GitHub usernames in <code>PREVIEW_ALLOWED_USERS</code> on the base preview. '
+               '<br><span class="muted small">GitHub usernames in <code>OAUTH2_PROXY_GITHUB_USERS</code> on the gate service (exact case). New previews copy the base list; '
+               'existing ones keep theirs until updated. '
                'Everyone on the list can open every preview for now.</span></p><h2>Recent sign-ins</h2>')
     if d["signins"]:
         out.append('<div class="wrap"><table><tr><th>Who</th><th>Preview</th><th>When</th></tr>' + "".join(
-            f'<tr><td>{html.escape(s["login"])}</td><td>{html.escape(s["host"])}</td><td class="small">{ago(s["at"])}</td></tr>'
+            f'<tr><td>{html.escape(s["login"])}</td><td>{html.escape(s["env"])}</td><td class="small">{ago(s["at"])}</td></tr>'
             for s in d["signins"]) + "</table></div>")
     else: out.append('<p class="muted">No sign-ins yet.</p>')
     return page(user, "".join(out))
