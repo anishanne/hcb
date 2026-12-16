@@ -4,7 +4,8 @@ const labels = {
   cards: 'Team cards in HCB',
   books: 'A sample public ledger in Transparency Mode',
   donations: 'Sample donation to Reboot',
-  reimbursements: 'Expense reimbursements',
+  reimbursements: 'Reimbursing a volunteer for a hotel stay',
+  contractors: 'Paying an illustrator for Reboot’s winter cover',
 }
 
 export default class extends Controller {

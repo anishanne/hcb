@@ -158,6 +158,49 @@ const stories = {
       ])
     },
   },
+  contractors: {
+    steps: [0, 4000, 9600, 12900, 16500],
+    stills: [3350, 7070, 11600, 15100],
+    draw({ screen, type, press, track, fade }) {
+      screen('.gift-contract', 0, 4000)
+      screen('.gift-onboarding', 4000, 9600)
+      screen('.gift-invoice', 9600, 12900)
+      screen('.gift-payment', 12900, 16500)
+
+      type('.gift-role', 280, 990)
+      type('.gift-rate', 1200, 1670)
+      fade('.gift-dates', 1800)
+      type('.gift-purpose', 2100, 3120)
+      press('.gift-continue', 3440)
+
+      // Reboot and HCB have already signed when Maya opens the checklist.
+      for (const [index, start] of [5200, 6590, 7970].entries()) {
+        const row = '.gift-task:nth-child(' + (index + 3) + ')'
+        press(row + ' .btn', start)
+        fade(row + ' .gift-number', start + 320, false)
+        track(row + ' .btn', [
+          [index === 1 ? 5520 : 4000, hidden],
+          [index === 1 ? 5710 : 4200, visible],
+          [start + 320, visible],
+          [start + 500, hidden],
+        ])
+        track(row + ' .gift-done', [
+          [start + 390, { opacity: 0, transform: 'scale(.65)' }],
+          [start + 670, { opacity: 1, transform: 'scale(1.1)' }],
+          [start + 850, shown],
+        ])
+      }
+      press('.gift-decision .bg-success', 12200)
+      track('.gift-payment .badge', [
+        [13250, enter],
+        [13700, shown],
+      ])
+      track('.gift-bank', [
+        [13600, enter],
+        [14050, shown],
+      ])
+    },
+  },
   books: {
     steps: [0, 4000, 7100, 10900],
     stills: [3300, 6250, 9900],
