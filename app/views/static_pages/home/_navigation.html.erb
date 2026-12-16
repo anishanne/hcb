@@ -1,0 +1,33 @@
+<%# locals: () %>
+
+<div data-controller="home--navigation" data-action="hashchange@window->home--navigation#reveal click@document->home--navigation#openEligibility" class="hcb-subnav" role="navigation" aria-label="HCB sections">
+  <div class="hcb-subnav-in">
+    <a class="hcb-sub-brand" href="#apply">
+      <img src="<%= image_path "home/hcb.svg" %>" alt="">
+      <span class="hcb-sub-word">HCB</span>
+      <span class="hcb-sub-crumb">Fiscal sponsorship</span>
+    </a>
+    <div class="hcb-sub-links">
+      <a href="#how-it-works">How it works</a>
+      <a href="#organizations">Projects</a>
+      <a href="#fees">Pricing</a>
+      <a href="#comparison">Compare</a>
+      <a href="<%= funders_path %>">
+        For funders
+        <svg class="hcb-sub-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
+      </a>
+      <a class="is-ai" href="<%= ai_safety_path %>">
+        For AI safety
+        <svg class="hcb-sub-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
+      </a>
+    </div>
+    <div class="hcb-sub-end">
+      <a class="hcb-sub-mob-ai" href="<%= ai_safety_path %>">
+        AI safety
+        <svg class="hcb-sub-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
+      </a>
+      <a class="hcb-sub-apply" href="<%= new_application_path %>">Apply</a>
+      <a class="hcb-sub-signin" href="#email">Sign in</a>
+    </div>
+  </div>
+</div>

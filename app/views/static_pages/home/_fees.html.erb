@@ -1,0 +1,143 @@
+<%# locals: () %>
+
+<section id="fees" class="hcb-fees">
+  <div class="hcb-wrap hcb-fee-grid">
+    <div class="hcb-fee-intro">
+      <h2 class="hcb-title">
+        Keep more of
+        <span>what you raise.</span>
+      </h2>
+      <p class="hcb-prose">
+        A flat 7% fee. No setup costs or monthly minimums. Covers team cards, accounting, annual audits, Form
+        990s, and support.
+      </p>
+      <p class="hcb-notice">
+        International transfers and employer-of-record payroll are billed at cost. Outgoing wires under $500
+        cost $25.
+      </p>
+      <a class="hcb-compare-link" href="#comparison">
+        Compare all three options
+        <svg class="hcb-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#hcb-arrow-down" /></svg>
+      </a>
+    </div>
+    <div
+      class="hcb-calculator"
+      data-controller="home--calculator"
+      role="group"
+      aria-labelledby="hc-kept-title">
+      <div class="hcb-amount">
+        <label for="hc-budget">If you raise</label>
+        <strong id="hc-raised" data-home--calculator-target="raised">$100,000</strong>
+      </div>
+      <input
+        id="hc-budget" data-home--calculator-target="budget"
+        data-action="input->home--calculator#compute change->home--calculator#announce"
+        type="range"
+        min="0"
+        max="1000000"
+        step="10000"
+        value="100000"
+        aria-valuetext="$100,000">
+      <div class="hcb-presets" role="group" aria-label="Budget presets">
+        <button type="button" data-action="home--calculator#preset" data-home--calculator-target="preset" data-budget="50000" aria-pressed="false">
+          $50k
+        </button>
+        <button type="button" data-action="home--calculator#preset" data-home--calculator-target="preset" data-budget="100000" aria-pressed="true">
+          $100k
+        </button>
+        <button type="button" data-action="home--calculator#preset" data-home--calculator-target="preset" data-budget="250000" aria-pressed="false">
+          $250k
+        </button>
+        <button type="button" data-action="home--calculator#preset" data-home--calculator-target="preset" data-budget="500000" aria-pressed="false">
+          $500k
+        </button>
+        <button
+          type="button"
+          data-action="home--calculator#preset" data-home--calculator-target="preset"
+          data-budget="1000000"
+          aria-pressed="false">
+          $1M
+        </button>
+      </div>
+      <h3 id="hc-kept-title">Estimated funds kept in year one</h3>
+      <dl class="hcb-kept">
+        <div class="is-hcb">
+          <dt>
+            HCB
+            <small>7% flat, $0 setup</small>
+          </dt>
+          <dd>
+            <span class="hcb-keep-label">You keep</span>
+            <span id="hc-net" data-home--calculator-target="net">$93,000</span>
+          </dd>
+        </div>
+        <div>
+          <dt>
+            Another fiscal sponsor
+            <small>
+              <span class="hcb-tip-wrap">
+                <button type="button" class="hcb-tip" aria-expanded="false" aria-describedby="tip-sponsor">
+                  8 – 15% fee
+                </button>
+                <span class="hcb-tip-pop" id="tip-sponsor" role="tooltip">
+                  <strong>How we estimate fiscal sponsor fees</strong>
+                  We use the ranges from Social Impact Commons (8 – 12%) and Northeastern Law (10 – 15%). Some
+                  fiscal sponsors charge a minimum annual fee even if you raise nothing.
+                </span>
+              </span>
+              est.
+            </small>
+          </dt>
+          <dd>
+            <span class="hcb-keep-label">You keep</span>
+            <span id="hc-other" data-home--calculator-target="other">$85,000 – $92,000</span>
+            <small id="hc-minimum" data-home--calculator-target="minimum">A minimum fee may apply.</small>
+          </dd>
+        </div>
+        <div>
+          <dt>
+            New 501(c)(3)
+            <small>
+              <span class="hcb-tip-wrap">
+                <button type="button" class="hcb-tip" aria-expanded="false" aria-describedby="tip-setup">
+                  $5k – $15k setup
+                </button>
+                <span class="hcb-tip-pop" id="tip-setup" role="tooltip">
+                  <strong>What’s in the $5k – $15k setup estimate?</strong>
+                  It includes incorporation, bylaws, IRS filing fees, legal help, initial accounting,
+                  insurance, and state charity registrations.
+                </span>
+              </span>
+              +
+              <span class="hcb-tip-wrap">
+                <button type="button" class="hcb-tip" aria-expanded="false" aria-describedby="tip-overhead">
+                  20 – 30% overhead
+                </button>
+                <span class="hcb-tip-pop" id="tip-overhead" role="tooltip">
+                  <strong>What counts as overhead?</strong>
+                  The 20 – 30% estimate covers audits, tax filings, bookkeeping, payroll, banking, insurance,
+                  and the time your team spends on administration.
+                </span>
+              </span>
+              est. ·
+              <span class="hcb-nowrap">6 – 12 mo. wait</span>
+            </small>
+          </dt>
+          <dd>
+            <span class="hcb-keep-label">You keep</span>
+            <span id="hc-new" data-home--calculator-target="nonprofit">$55,000 – $75,000</span>
+          </dd>
+        </div>
+      </dl>
+      <p class="hcb-fine">
+        At
+        <span id="hc-example" data-home--calculator-target="example">$100,000</span>
+        raised, HCB’s fee is
+        <span id="hc-fee" data-home--calculator-target="fee">$7,000</span>
+        before any wire or payroll charges. The estimate for another fiscal sponsor excludes minimum fees.
+        Negative amounts show costs beyond what you raise.
+      </p>
+      <span class="hc-sr" role="status" data-home--calculator-target="status" aria-atomic="true"></span>
+    </div>
+  </div>
+</section>

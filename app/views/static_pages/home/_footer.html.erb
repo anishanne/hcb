@@ -1,0 +1,128 @@
+<%# locals: () %>
+
+<footer class="site-footer">
+  <img
+    loading="lazy"
+    class="site-footer-illustration site-footer-illustration--light"
+    src="<%= image_path "home/footer.webp" %>"
+    alt=""
+    width="680"
+    height="558">
+  <img
+    loading="lazy"
+    class="site-footer-illustration site-footer-illustration--dark"
+    src="<%= image_path "home/footer-dark.webp" %>"
+    alt=""
+    width="680"
+    height="558">
+  <div class="site-footer-top">
+    <div class="site-footer-brand">
+      <a class="site-footer-flag" href="https://hackclub.com/">
+        <img loading="lazy" src="<%= image_path "home/flag.svg" %>" alt="Hack Club" width="200" height="70">
+      </a>
+      <p class="site-footer-tagline">For teens, by teens.</p>
+      <a
+        class="site-footer-phone"
+        href="tel:18556254225"
+        aria-label="Call Hack Club toll-free at 1-855-625-4225">
+        1-855-625-HACK (call toll-free)
+      </a>
+      <div class="site-footer-socials">
+        <a
+          class="footer-social-link"
+          href="https://github.com/hackclub"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M16 4C9.37 4 4 9.37 4 16c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C24.57 25.8 28 21.3 28 16c0-6.63-5.37-12-12-12Z" />
+          </svg>
+        </a>
+        <a
+          class="footer-social-link"
+          href="https://www.youtube.com/c/HackClubHQ"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="YouTube">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <path
+              d="M27.4 10.2a3.01 3.01 0 0 0-2.12-2.13C23.4 7.57 16 7.57 16 7.57s-7.4 0-9.28.5A3.01 3.01 0 0 0 4.6 10.2C4.1 12.08 4.1 16 4.1 16s0 3.92.5 5.8a3.01 3.01 0 0 0 2.12 2.13c1.88.5 9.28.5 9.28.5s7.4 0 9.28-.5a3.01 3.01 0 0 0 2.12-2.13c.5-1.88.5-5.8.5-5.8s0-3.92-.5-5.8ZM13.6 19.6V12.4l6.24 3.6-6.24 3.6Z" />
+          </svg>
+        </a>
+        <a
+          class="footer-social-link"
+          href="https://www.instagram.com/starthackclub"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M11.5 5h9A6.5 6.5 0 0 1 27 11.5v9a6.5 6.5 0 0 1-6.5 6.5h-9A6.5 6.5 0 0 1 5 20.5v-9A6.5 6.5 0 0 1 11.5 5Zm0 2.2A4.3 4.3 0 0 0 7.2 11.5v9a4.3 4.3 0 0 0 4.3 4.3h9a4.3 4.3 0 0 0 4.3-4.3v-9a4.3 4.3 0 0 0-4.3-4.3h-9ZM16 10.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Zm0 2.2a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6Zm5.8-3.9a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z" />
+          </svg>
+        </a>
+        <a
+          class="footer-social-link"
+          href="https://www.linkedin.com/company/hack-club"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="LinkedIn">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <path
+              d="M24.8 5H7.2A2.2 2.2 0 0 0 5 7.2v17.6A2.2 2.2 0 0 0 7.2 27h17.6a2.2 2.2 0 0 0 2.2-2.2V7.2A2.2 2.2 0 0 0 24.8 5ZM11.6 23.6H8.3v-9.9h3.3v9.9ZM9.95 12.3a1.92 1.92 0 1 1 0-3.84 1.92 1.92 0 0 1 0 3.84Zm13.65 11.3h-3.3v-4.82c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.9h-3.3v-9.9h3.17v1.35h.04c.44-.84 1.52-1.72 3.13-1.72 3.35 0 3.97 2.2 3.97 5.07v5.2Z" />
+          </svg>
+        </a>
+        <a class="footer-social-link" href="mailto:team@hackclub.com" aria-label="Email">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M6.5 8h19A2.5 2.5 0 0 1 28 10.5v11a2.5 2.5 0 0 1-2.5 2.5h-19A2.5 2.5 0 0 1 4 21.5v-11A2.5 2.5 0 0 1 6.5 8Zm19 2.2H6.5c-.12 0-.23.06-.28.17L16 16.9l9.78-6.53a.3.3 0 0 0-.28-.17Zm.3 2.55-8.98 6a1.5 1.5 0 0 1-1.64 0l-8.98-6V21.5c0 .17.13.3.3.3h19a.3.3 0 0 0 .3-.3v-8.75Z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+    <div class="site-footer-cols">
+      <div>
+        <p class="site-footer-col-title">Hack Club</p>
+        <ul class="site-footer-list">
+          <li><a class="footer-link" href="https://hackclub.com/philosophy">Philosophy</a></li>
+          <li><a class="footer-link" href="https://hackclub.com/team">Our Team &amp; Board</a></li>
+          <li><a class="footer-link" href="https://hackclub.com/jobs">Jobs</a></li>
+          <li><a class="footer-link" href="https://hackclub.com/brand">Brand guide</a></li>
+          <li><a class="footer-link" href="https://hackclub.com/press">Press Inquiries</a></li>
+          <li><a class="footer-link" href="https://hackclub.com/philanthropy">Donate</a></li>
+          <li><a class="footer-link" href="https://hackclub.com/imprint">Imprint</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="site-footer-col-title">HCB</p>
+        <ul class="site-footer-list">
+          <li><a class="footer-link" href="#email">Sign in</a></li>
+          <li><%= link_to "Apply", new_application_path, class: "footer-link" %></li>
+          <li><a class="footer-link" href="https://hackclub.com/fiscal-sponsorship">Fiscal sponsorship</a></li>
+          <li><%= link_to "For funders", funders_path, class: "footer-link" %></li>
+          <li><%= link_to "For AI safety", ai_safety_path, class: "footer-link" %></li>
+          <li><a class="footer-link" href="https://help.hcb.hackclub.com">Help center</a></li>
+          <li><%= link_to "Security", security_path, class: "footer-link" %></li>
+          <li><a class="footer-link" href="https://hackclub.com/privacy-and-terms">Privacy &amp; Terms</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="site-footer-bottom">
+    <p class="site-footer-copy">
+      © <%= Date.current.year %> Hack Club. Registered under
+      <a href="https://the.hackfoundation.org/" target="_blank" rel="noopener noreferrer">
+        The Hack Foundation
+      </a>, a 501(c)(3) nonprofit (EIN: 81-2908499).
+      <br>
+      Open source at
+      <a href="https://github.com/hackclub/hcb" target="_blank" rel="noopener noreferrer">hackclub/hcb</a>
+    </p>
+  </div>
+</footer>

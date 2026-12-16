@@ -1,0 +1,13 @@
+<%# locals: () %>
+
+<section class="home-login" aria-labelledby="login-title">
+  <div class="home-login-heading">
+    <h2 id="login-title"><%= @signup ? "Sign up for HCB" : "Sign in to HCB" %></h2>
+    <% if @signup %>
+      <%= link_to "Sign in", auth_users_path(return_to: @login.return_to, referral: @login.referral_link&.slug) %>
+    <% else %>
+      <%= link_to "Sign up", auth_users_path(signup: true, return_to: @login.return_to, referral: @login.referral_link&.slug) %>
+    <% end %>
+  </div>
+  <%= render "logins/form", home: true %>
+</section>

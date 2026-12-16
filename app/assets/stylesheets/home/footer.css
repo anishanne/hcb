@@ -1,0 +1,173 @@
+/* Hack Club footer */
+.site-footer {
+  background:
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px), var(--footer-bg);
+  background-size: 50px 50px;
+  color: var(--paper);
+  padding-top: 80px;
+  padding-bottom: 60px;
+  padding-left: clamp(24px, 6vw, 80px);
+  padding-right: clamp(24px, 6vw, 80px);
+  position: relative;
+  overflow: visible;
+}
+.site-footer-illustration {
+  position: absolute;
+  right: 0;
+  top: 0;
+  transform: translateY(-40.5%);
+  width: clamp(340px, 48vw, 680px);
+  height: auto;
+  display: block;
+  pointer-events: none;
+  z-index: 2;
+}
+.site-footer-illustration--dark {
+  display: none;
+}
+html[data-dark='true'] .site-footer-illustration--light {
+  display: none;
+}
+html[data-dark='true'] .site-footer-illustration--dark {
+  display: block;
+}
+
+.site-footer-top {
+  max-width: 1200px;
+  margin: 0 auto 64px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 48px 64px;
+  position: relative;
+  z-index: 3;
+}
+.site-footer-brand {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: min(280px, 100%);
+}
+.site-footer-flag {
+  margin-bottom: 28px;
+  display: inline-block;
+}
+.site-footer-flag img {
+  display: block;
+  width: 200px;
+  height: auto;
+}
+.site-footer-tagline {
+  font-weight: 400;
+  font-size: 20px;
+  color: var(--paper);
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+.site-footer-phone {
+  font-weight: 400;
+  font-size: 20px;
+  color: var(--paper);
+  margin: 0 0 32px;
+  line-height: 1.2;
+  text-decoration: none;
+  display: inline-block;
+}
+.site-footer-socials {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.footer-social-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  color: var(--paper);
+  opacity: 0.85;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+.site-footer-cols {
+  display: flex;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+.site-footer-col-title {
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--paper);
+  margin: 0 0 16px;
+  line-height: 1.2;
+}
+.site-footer-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.footer-link {
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--paper);
+  text-decoration: none;
+  opacity: 0.8;
+  transition: opacity 0.15s;
+  display: inline-block;
+}
+.footer-link.is-active {
+  opacity: 1;
+  font-weight: 700;
+}
+.site-footer-bottom {
+  padding-top: 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 3;
+}
+.site-footer-copy {
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--paper);
+  opacity: 0.8;
+  margin: 0;
+  line-height: 1.5;
+}
+.site-footer-copy a {
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.footer-link:hover,
+.footer-link:focus-visible,
+.footer-social-link:hover,
+.footer-social-link:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 1023px) {
+  .site-footer-top {
+    flex-direction: column;
+  }
+}
+@media (max-width: 767px) {
+  .site-footer {
+    padding-top: 120px;
+  }
+  .site-footer-illustration {
+    width: min(320px, 72vw);
+    transform: translateY(-40%);
+  }
+}

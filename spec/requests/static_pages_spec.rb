@@ -3,6 +3,70 @@
 require "rails_helper"
 
 RSpec.describe "Static pages", type: :request do
+  describe "GET /" do
+    include WebAuthnSupport
+
+    def submit_home_form(user)
+      get root_path
+      form = Nokogiri::HTML(response.body).at_css("form[action='#{logins_path}']")
+      fields = form.css("input[type=hidden][name^='login[']").to_h { |field| [field["name"], field["value"]] }
+      post form["action"], params: Rack::Utils.parse_nested_query(fields.to_query).merge(email: user.email)
+      user.logins.last
+    end
+
+    it "offers fiscal sponsorship and sign-in without redirecting logged-out visitors" do
+      get root_path
+
+      expect(response).to have_http_status(:ok)
+      assert_select "h1", text: /Raise more through\s+fiscal sponsorship/
+      assert_select "a[href=?]", new_application_path
+      assert_select "a[href=?]", funders_path
+      assert_select "a[href=?]", ai_safety_path
+      assert_select "a[href=?]", auth_users_path(signup: true), text: "Sign up"
+      assert_select "form[action=?] input[type=email][required]", logins_path
+      assert_select "input[name=remember_me]"
+      expect(response.body).to include("HCB Visa® Commercial cards are powered by Stripe and issued by Celtic Bank.")
+    end
+
+    it "keeps sign-up, prefilled email and safe return destinations" do
+      get root_path(signup: true, email: "alex@example.com", return_to: security_path)
+
+      assert_select "#login-title", text: "Sign up for HCB"
+      assert_select "input#email[value=?]", "alex@example.com"
+      assert_select "input#login_return_to[value=?]", security_path
+      assert_select "a[href=?]", auth_users_path(return_to: security_path), text: "Sign in"
+
+      get root_path(return_to: "https://example.org/")
+      assert_select "input#login_return_to[value]", count: 0
+    end
+
+    it "uses the existing security key flow when that was the last login method" do
+      user = create(:user)
+      create_webauthn_credential(user:)
+      create(:login, user:, authentication_factors: { webauthn: true })
+
+      login = submit_home_form(user)
+      expect(response).to redirect_to(security_key_login_path(login))
+      follow_redirect!
+      assert_select "form[data-controller=webauthn-auth]"
+      assert_select "a[href=?]", choose_login_preference_login_path(login), text: "Sign in another way"
+    end
+
+    it "completes email sign-in from the home form and shows the dashboard" do
+      user = create(:user, phone_number: "+18556254225")
+      login = submit_home_form(user)
+      expect(response).to redirect_to(email_login_path(login))
+      follow_redirect!
+      assert_select "form[action=?] input[autocomplete=one-time-code]", complete_login_path(login)
+
+      post complete_login_path(login), params: { method: "email", login_code: user.login_codes.last.code }
+      expect(response).to redirect_to(root_path)
+      follow_redirect!
+      assert_select "h1", text: /Welcome to HCB/
+      assert_select ".home-login", count: 0
+    end
+  end
+
   describe "GET /branding" do
     it "emits an absolute Open Graph image URL for social previews" do
       get branding_path

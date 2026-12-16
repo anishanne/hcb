@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" data-dark="<%= @is_dark %>" data-scroll-behavior="smooth">
+  <head>
+    <%= render "layouts/head", bare: true %>
+    <%= javascript_include_tag "dark", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "home", "data-turbo-track": "reload" %>
+  </head>
+  <body data-turbo="false">
+    <a class="skip-to-content" href="#main">Skip to main content</a>
+    <%= render "static_pages/home/navigation" %>
+    <%= render "application/flash" %>
+    <%= yield %>
+    <%= render "static_pages/home/footer" %>
+  </body>
+</html>

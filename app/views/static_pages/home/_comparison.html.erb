@@ -1,0 +1,168 @@
+<%# locals: () %>
+
+<section class="hcb-compare" id="comparison" aria-labelledby="hc-compare-title">
+  <div class="hcb-wrap">
+    <h2 id="hc-compare-title" class="hcb-title">How HCB compares.</h2>
+    <p class="hcb-prose">
+      On your first day with HCB, you can publish a donation page, issue team cards, and send a funder five
+      years of audits from The Hack Foundation.
+    </p>
+    <table aria-labelledby="hc-compare-title" aria-describedby="hc-startup-note hc-compare-note">
+      <colgroup>
+        <col>
+        <col>
+        <col>
+        <col>
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">Getting started</th>
+          <th scope="col">
+            <span class="hcb-compare-brand">
+              <img src="<%= image_path "home/hcb.svg" %>" alt="">
+              HCB
+            </span>
+          </th>
+          <th scope="col">Another fiscal sponsor</th>
+          <th scope="col">New nonprofit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Time to accept grants</th>
+          <td>Days</td>
+          <td>
+            <span class="hcb-range">4 – 8+</span>
+            weeks
+          </td>
+          <td>
+            <span class="hcb-range">6 – 12</span>
+            months
+            <span class="hcb-qualifier">(IRS)</span>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Startup costs</th>
+          <td>$0</td>
+          <td>Varies</td>
+          <td aria-describedby="hc-startup-note">
+            <span class="hcb-range">$5k – $15k</span>
+            <span class="hcb-qualifier">est.</span>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Fees or overhead</th>
+          <td>7% flat</td>
+          <td aria-describedby="hc-compare-note">
+            <span class="hcb-tip-wrap">
+              <button
+                type="button"
+                class="hcb-tip"
+                aria-expanded="false"
+                aria-describedby="tip-comparison-sponsor">
+                8 – 15%
+              </button>
+              <span class="hcb-tip-pop" id="tip-comparison-sponsor" role="tooltip">
+                <strong>How we estimate fiscal sponsor fees</strong>
+                We use the ranges from Social Impact Commons (8 – 12%) and Northeastern Law (10 – 15%). Some
+                fiscal sponsors charge a minimum annual fee even if you raise nothing.
+              </span>
+            </span>
+            est.
+            <small>Minimum may apply</small>
+          </td>
+          <td aria-describedby="hc-startup-note">
+            <span class="hcb-range">20 – 30%</span>
+            <span class="hcb-qualifier">est.</span>
+          </td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr class="hcb-group"><th scope="rowgroup" colspan="4">What your team gets</th></tr>
+        <tr>
+          <th scope="row">Cards, dashboard &amp; donation pages</th>
+          <td>
+            <svg class="hcb-check" viewBox="0 0 24 24" role="img" aria-label="Included">
+              <use href="#hcb-check" />
+            </svg>
+          </td>
+          <td>Varies</td>
+          <td>Your software</td>
+        </tr>
+        <tr>
+          <th scope="row">Bookkeeping &amp; tax filing</th>
+          <td>
+            <svg class="hcb-check" viewBox="0 0 24 24" role="img" aria-label="Included">
+              <use href="#hcb-check" />
+            </svg>
+          </td>
+          <td>
+            <svg class="hcb-check" viewBox="0 0 24 24" role="img" aria-label="Included">
+              <use href="#hcb-check" />
+            </svg>
+          </td>
+          <td>Your team</td>
+        </tr>
+        <tr>
+          <th scope="row">Payroll &amp; contractor payments</th>
+          <td>
+            <svg class="hcb-check" viewBox="0 0 24 24" role="img" aria-label="Included">
+              <use href="#hcb-check" />
+            </svg>
+          </td>
+          <td>Varies</td>
+          <td>Your team</td>
+        </tr>
+        <tr>
+          <th scope="row">Who signs grant agreements?</th>
+          <td>Fiscal sponsor</td>
+          <td>Fiscal sponsor</td>
+          <td>Your team</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr class="hcb-group"><th scope="rowgroup" colspan="4">What funders can review</th></tr>
+        <tr>
+          <th scope="row">Audit history</th>
+          <td><a href="https://the.hackfoundation.org/">5 clean years</a></td>
+          <td>Varies</td>
+          <td>None yet</td>
+        </tr>
+        <tr>
+          <th scope="row">Form 990 filings</th>
+          <td><a href="https://the.hackfoundation.org/">Public</a></td>
+          <td>Varies</td>
+          <td>None yet</td>
+        </tr>
+        <tr>
+          <th scope="row">Largest past grant</th>
+          <td>$5M</td>
+          <td>Varies</td>
+          <td>None yet</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="hcb-source" id="hc-startup-note">
+      For a new nonprofit, we assume
+      <span class="hcb-range">$5,000 – $15,000</span>
+      in setup costs and
+      <span class="hcb-range">20 – 30%</span>
+      of what you raise for bookkeeping, audits, legal fees, and administration. Your costs may be lower if
+      your team handles some of this work.
+    </p>
+    <p class="hcb-source" id="hc-compare-note">
+      With Model A sponsorship, your project is part of the fiscal sponsor’s nonprofit. The sponsorship fee
+      estimate combines a
+      <a href="https://www.socialimpactcommons.org/s/2023-Fiscal-Sponsor-Field-Scan-Report_FIN.pdf#page=20">
+        2023 survey of fiscal sponsors
+      </a>
+      <span class="hcb-range">(8 – 12%)</span>
+      and
+      <a
+        href="https://law.northeastern.edu/wp-content/uploads/2025/11/Nonprofit-QA-Resource-Fiscal-Sponsorships.pdf#page=2">
+        Northeastern Law’s guide
+      </a>
+      <span class="hcb-range">(10 – 15%)</span>.
+    </p>
+  </div>
+</section>
