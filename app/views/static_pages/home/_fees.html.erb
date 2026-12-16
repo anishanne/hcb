@@ -63,7 +63,7 @@
         <div class="is-hcb">
           <dt>
             HCB
-            <small>7% flat, $0 setup</small>
+            <small><%= render "static_pages/home/fee_tip", fee: :hcb %>, $0 setup</small>
           </dt>
           <dd>
             <span class="hcb-keep-label">You keep</span>
@@ -74,11 +74,7 @@
           <dt>
             Another fiscal sponsor
             <small>
-              <%= render "static_pages/home/fee_tip", label: "8 – 15% fee", id: "tip-sponsor" do %>
-                <strong>How we estimate fiscal sponsor fees</strong>
-                We use the ranges from Social Impact Commons (8 – 12%) and Northeastern Law (10 – 15%). Some
-                fiscal sponsors charge a minimum annual fee even if you raise nothing.
-              <% end %>
+              <%= render "static_pages/home/fee_tip", fee: :sponsor %>
               est.
             </small>
           </dt>
@@ -90,19 +86,11 @@
         </div>
         <div>
           <dt>
-            New 501(c)(3)
+            New <span class="whitespace-nowrap">501(c)(3)</span>
             <small>
-              <%= render "static_pages/home/fee_tip", label: "$5k – $15k setup", id: "tip-setup" do %>
-                <strong>What’s in the $5k – $15k setup estimate?</strong>
-                It includes incorporation, bylaws, IRS filing fees, legal help, initial accounting,
-                insurance, and state charity registrations.
-              <% end %>
+              <%= render "static_pages/home/fee_tip", fee: :setup %>
               +
-              <%= render "static_pages/home/fee_tip", label: "20 – 30% overhead", id: "tip-overhead" do %>
-                <strong>What counts as overhead?</strong>
-                The 20 – 30% estimate covers audits, tax filings, bookkeeping, payroll, banking, insurance,
-                and the time your team spends on administration.
-              <% end %>
+              <%= render "static_pages/home/fee_tip", fee: :overhead %>
               est. ·
               <span class="hcb-nowrap">6 – 12 mo. wait</span>
             </small>

@@ -98,8 +98,8 @@
             </h2>
             <% group[:faqs].each do |faq| %>
               <div class="mk-faq__item">
-                <h3 class="mk-faq__q" id="<%= faq[:id] || faq[:q].parameterize %>"><%= faq[:q] %></h3>
-                <p class="mk-faq__a"><%= faq[:a] %></p>
+                <h3 class="mk-faq__q" id="<%= faq[:id] || faq[:q].parameterize %>"><%= nowrap_501c3(faq[:q]) %></h3>
+                <p class="mk-faq__a"><%= nowrap_501c3(faq[:a]) %></p>
                 <% if faq[:sources].present? %>
                   <p class="mk-meta">
                     <span class="mk-meta__label">Sources</span>
@@ -114,7 +114,7 @@
                     <% faq[:related].each do |rel_id| %>
                       <% rel = faq_by_id[rel_id] %>
                       <% if rel %>
-                        <a class="mk-meta__link" href="#<%= rel[:id] %>"><%= rel[:q] %></a>
+                        <a class="mk-meta__link" href="#<%= rel[:id] %>"><%= nowrap_501c3(rel[:q]) %></a>
                       <% end %>
                     <% end %>
                   </p>

@@ -13,7 +13,7 @@
       If you have any questions, please contact Reboot.
     </p>
     <p>Sincerely,<br><br>The HCB Team</p>
-    <p><i>Reboot is fiscally sponsored by The Hack Foundation (d.b.a. HCB), a 501(c)(3) nonprofit (EIN: 81-2908499).</i></p>
+    <p><i>Reboot is fiscally sponsored by The Hack Foundation (d.b.a. HCB), a <span class="whitespace-nowrap">501(c)(3)</span> nonprofit (EIN: 81-2908499).</i></p>
   <% end %>
   <%# reimbursement/reports/show, expenses/form, receipts/form_v3 and reports/actions %>
   <div class="gift-web gift-report">
@@ -64,9 +64,18 @@
     </div>
     <div class="gift-heading">Chicago trip</div>
     <div class="statset">
-      <div><strong>Amount requested</strong>$128.00</div>
-      <div><strong>Expenses approved</strong>1/1</div>
-      <div><strong>Amount approved</strong>$128.00</div>
+      <div class="stat">
+        <span class="stat__label">Amount requested</span>
+        <span class="stat__value">128.00</span>
+      </div>
+      <div class="stat stat--plain">
+        <span class="stat__label">Expenses approved</span>
+        <span class="stat__value">1/1</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Amount approved</span>
+        <span class="stat__value">128.00</span>
+      </div>
     </div>
     <div class="gift-hint">The creator of this report has been reimbursed.</div>
     <div class="gift-question">Payout information</div>

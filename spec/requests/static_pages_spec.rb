@@ -45,6 +45,17 @@ RSpec.describe "Static pages", type: :request do
       end
     end
 
+    it "shows the same fee explanations in the calculator and comparison" do
+      get root_path
+
+      %w[hcb sponsor setup overhead].each do |fee|
+        explanation = css_select("#tip-#{fee}").sole.text.squish
+        assert_select "#comparison button[aria-describedby=?]", "tip-comparison-#{fee}"
+        expect(css_select("#tip-comparison-#{fee}").sole.text.squish).to eq(explanation)
+      end
+      assert_select "#tip-comparison-sponsor a[href]", count: 2
+    end
+
     it "offers the sign-in dialog to visitors with a leftover session cookie" do
       cookies[:session_token] = "expired"
       get root_path

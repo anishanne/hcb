@@ -59,10 +59,28 @@ body.marketing .btn.bg-primary:active {
 }
 
 .marketing > footer {
-  padding-inline: 1rem;
+  margin-top: 0;
+  padding: 2rem 1rem;
 }
 
-.marketing > footer p {
+.marketing > footer nav {
+  margin-bottom: 1rem;
+}
+
+.marketing > footer nav a {
+  color: var(--hcb-link);
+  padding-block: 0.4rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.marketing > footer nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.marketing > footer p,
+.marketing > footer p .whitespace-nowrap {
   color: var(--hcb-muted);
 }
 

@@ -8,15 +8,11 @@
           loading="lazy"
           src="<%= image_path "home/hack-club.webp" %>"
           alt="Teenagers gathered around a long worktable at a Hack Club event">
-        <span class="hcb-tag badge badge-large">
-          <%= inline_icon "code", size: 20 %>
-          Open source
-        </span>
       </div>
       <div class="hcb-summary">
         <h2 class="hcb-title">Run by The Hack Foundation.</h2>
         <p class="hcb-prose">
-          HCB is operated by The Hack Foundation (EIN 81-2908499), a 501(c)(3) public charity with five
+          HCB is operated by The Hack Foundation (EIN 81-2908499), a <span class="whitespace-nowrap">501(c)(3)</span> public charity with five
           consecutive clean CPA audits.
         </p>
         <p class="hcb-prose">
@@ -39,21 +35,19 @@
 </section>
 <section class="hcb-closing" aria-label="Apply for fiscal sponsorship">
   <div class="hcb-wrap">
-    <div class="hcb-closing-inner">
-      <h2 class="hcb-title">Apply before your next grant deadline.</h2>
-      <p class="hcb-prose hcb-closing-sub">
-        Tell us what you’re building and who’s funding it. We’ll help you get ready to accept grants.
-      </p>
-      <div class="hcb-closing-actions">
-        <a class="btn bg-primary gap-2" href="<%= new_application_path %>">
-          Apply now
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-rt" /></svg>
-        </a>
-        <a class="hcb-foot-link font-bold" href="<%= ai_safety_path %>">
-          For AI safety
-          <svg class="hcb-arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-rt" /></svg>
-        </a>
-      </div>
+    <h2 class="hcb-title">Apply before your next grant deadline.</h2>
+    <p class="hcb-prose hcb-closing-sub">
+      Tell us what you’re building and who’s funding it. We’ll help you get ready to accept grants.
+    </p>
+    <div class="hcb-closing-actions">
+      <a class="btn gap-2" href="<%= new_application_path %>">
+        Apply now
+        <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-rt" /></svg>
+      </a>
+      <a class="hcb-foot-link font-bold" href="mailto:hcb@hackclub.com">
+        Talk to our team
+        <svg class="hcb-arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
+      </a>
     </div>
   </div>
 </section>

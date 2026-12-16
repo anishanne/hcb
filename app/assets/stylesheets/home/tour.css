@@ -675,6 +675,7 @@
     white-space: nowrap;
   }
   .gift-chips {
+    flex-wrap: wrap;
     gap: 0.5em;
     padding: 1em 0 1.25em;
   }
@@ -1105,8 +1106,7 @@
   .gift-switch-row,
   .gift-filter,
   .gift-filter .gift-input,
-  .gift-expense .card__banner,
-  .gift-web .statset > div {
+  .gift-expense .card__banner {
     display: flex;
     align-items: center;
     gap: 0.6em;
@@ -1209,19 +1209,24 @@
     justify-items: end;
     margin-top: 1.25em;
   }
-  .gift-web .statset > div {
+  .gift-web .statset {
+    container: gift-stats / inline-size;
+    flex-flow: row wrap;
+    gap: 0.75em 0.5em;
+  }
+  .gift-web .stat {
+    flex: 1 0 max-content;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25em;
+  }
+  .gift-web .stat__value {
     font-size: 1.5em;
-    font-weight: 600;
-    line-height: 1.3;
-    font-variant-numeric: tabular-nums;
   }
-  .gift-web .statset strong {
-    font-size: 0.6667em;
-    font-weight: 800;
-    opacity: 0.75;
-  }
-  .gift-web .statset > div + div {
-    margin-top: 0.36em;
+  @container gift-stats (max-width: 27em) {
+    .gift-web .stat:first-child {
+      flex-basis: 100%;
+    }
   }
   .gift-hint {
     background: var(--gift-paper);
@@ -1289,10 +1294,6 @@
   }
   .gift-books .btn:first-child {
     margin-left: auto;
-  }
-  .gift-books .statset > div + div {
-    font-weight: 400;
-    opacity: 0.85;
   }
   .gift-books .public-message {
     border: 1px solid #338eda;

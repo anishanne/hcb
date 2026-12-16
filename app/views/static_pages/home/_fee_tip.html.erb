@@ -1,12 +1,52 @@
-<%# locals: (label:, id:) %>
+<%# locals: (fee:, comparison: false) %>
 
-<span data-controller="menu" data-menu-placement-value="top-start" data-menu-content-id-value="<%= id %>-popover">
+<% id = "tip-#{'comparison-' if comparison}#{fee}" %>
+<% labels = {
+     hcb: "7% flat",
+     sponsor: comparison ? "8 – 15% est." : "8 – 15% fee",
+     setup: comparison ? "$5k – $15k est." : "$5k – $15k setup",
+     overhead: comparison ? "20 – 30% est." : "20 – 30% overhead"
+   } %>
+<span id="<%= id %>-wrap" data-controller="menu" data-menu-placement-value="top"
+      data-menu-append-to-value="#<%= id %>-wrap" data-menu-content-id-value="<%= id %>-popover"
+      data-action="mouseleave->menu#closeUnlessFocused focusout->menu#closeUnlessFocused">
   <button type="button" class="hcb-tip" aria-expanded="false" aria-describedby="<%= id %>"
           data-menu-target="toggle"
-          data-action="mouseenter->menu#open mouseleave->menu#close focus->menu#open blur->menu#close click->menu#open">
-    <%= label %>
+          data-action="mouseenter->menu#open focus->menu#open click->menu#open">
+    <%= labels.fetch(fee) %>
   </button>
-  <span id="<%= id %>" role="tooltip" data-menu-target="content" class="menu__content menu__content--2 !min-w-0 w-80 !p-3">
-    <%= yield %>
+  <span id="<%= id %>" data-menu-target="content" class="menu__content menu__content--2 hcb-tip-content !min-w-0 w-80 !p-3">
+    <% case fee %>
+    <% when :hcb %>
+      <strong>What does the 7% cover?</strong>
+      A flat 7% fee. No setup costs or monthly minimums. Covers team cards, accounting, annual audits, Form
+      990s, and support. International transfers and employer-of-record payroll are billed at cost.
+    <% when :sponsor %>
+      <strong>How we estimate fiscal sponsor fees</strong>
+      <span>
+        With Model A sponsorship, your project is part of the fiscal sponsor’s nonprofit. The sponsorship fee
+        estimate combines a
+        <a href="https://www.socialimpactcommons.org/s/2023-Fiscal-Sponsor-Field-Scan-Report_FIN.pdf#page=20">
+          2023 survey of fiscal sponsors
+        </a>
+        <span class="hcb-range">(8 – 12%)</span>
+        and
+        <a
+          href="https://law.northeastern.edu/wp-content/uploads/2025/11/Nonprofit-QA-Resource-Fiscal-Sponsorships.pdf#page=2">
+          Northeastern Law’s guide
+        </a>
+        <span class="hcb-range">(10 – 15%)</span>.
+      </span>
+      Some fiscal sponsors charge a minimum annual fee even if you raise nothing.
+    <% when :setup %>
+      <strong>What’s in the $5k – $15k setup estimate?</strong>
+      For a new nonprofit, we assume $5,000 – $15,000 in setup costs.
+      It includes incorporation, bylaws, IRS filing fees, legal help, initial accounting,
+      insurance, and state charity registrations.
+    <% when :overhead %>
+      <strong>What counts as overhead?</strong>
+      For a new nonprofit, we assume 20 – 30% of what you raise for bookkeeping, audits, legal fees,
+      and administration. Your costs may be lower if your team handles some of this work.
+    <% end %>
   </span>
 </span>

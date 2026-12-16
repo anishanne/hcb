@@ -94,7 +94,7 @@
           </li>
           <li>
             <h3>We review the project</h3>
-            <p>We check each recipient’s eligibility and prepare the grant paperwork. If a team doesn’t have its own 501(c)(3), The Hack Foundation can sponsor its charitable work.</p>
+            <p>We check each recipient’s eligibility and prepare the grant paperwork. If a team doesn’t have its own <span class="whitespace-nowrap">501(c)(3)</span>, The Hack Foundation can sponsor its charitable work.</p>
           </li>
           <li>
             <h3>Send your contribution</h3>
@@ -136,7 +136,7 @@
 
       <section id="foundation">
         <h2>The foundation</h2>
-        <p>HCB is a program of The Hack Foundation, also known as Hack Club, a 501(c)(3) public charity. We’ve sponsored organizations since <%= @stats[:founded] %>. US donors can deduct eligible gifts.</p>
+        <p>HCB is a program of The Hack Foundation, also known as Hack Club, a <span class="whitespace-nowrap">501(c)(3)</span> public charity. We’ve sponsored organizations since <%= @stats[:founded] %>. US donors can deduct eligible gifts.</p>
         <%= render "marketing/foundation_links", stats: @stats %>
         <%= render "marketing/guide_funders", logos: logos.drop(6), caption: "Other funders of teams on HCB" %>
       </section>
@@ -146,8 +146,8 @@
           <h2>Common questions</h2>
           <% funder_faqs(stats: @stats).flat_map { |group| group[:faqs] }.select { |faq| faq[:teaser] }.each do |faq| %>
             <details class="ais-faq" id="<%= faq[:q].parameterize %>">
-              <summary><%= faq[:q] %></summary>
-              <p><%= faq[:a] %></p>
+              <summary><%= nowrap_501c3(faq[:q]) %></summary>
+              <p><%= nowrap_501c3(faq[:a]) %></p>
             </details>
           <% end %>
           <a href="<%= funders_faq_path %>">See all funder questions →</a>
