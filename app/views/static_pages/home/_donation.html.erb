@@ -1,8 +1,13 @@
 <%# locals: () %>
 
+<% grant = 120_000
+   previous_gift = 2_500
+   donation = 5_000
+   balance = grant + previous_gift %>
+
 <%= render layout: "static_pages/home/story", locals: {
-      steps: %w[Donation Receipt Balance Card],
-      description: "Alex Example gives $50 to Reboot and receives an email receipt. The balance rises from $1,200 to $1,250. Sam Rivera makes another $25 donation by tapping a card on the team’s iPhone."
+      steps: %w[Donation Receipt Balance],
+      description: "Alex Example donates $50 and receives an email receipt. With a $1,200 grant and a previous $25 gift, the balance rises from $1,225 to $1,275."
     } do %>
   <div class="gift-form">
     <div class="gift-tabs">
@@ -81,9 +86,8 @@
             <div>Account Balance</div>
             <div class="gift-counter">
               <div>
-                <% (1200..1250).step(5) do |amount| %>
-                  <span><%= render_money(amount * 100) %></span>
-                <% end %>
+                <span><%= render_money(balance) %></span>
+                <span><%= render_money(balance + donation) %></span>
               </div>
             </div>
             <svg viewBox="0 0 350 140">
@@ -143,81 +147,28 @@
                       <use href="/hcb-home/story/story-icons.svg#support"></use>
                     </svg>
                     <span>Donation from Alex Example</span>
-                    $50.00
+                    <%= render_money(donation) %>
                   </div>
                 </div>
-                <div class="gift-row">
-                  <svg aria-hidden="true" class="gift-icon gift-icon-briefcase">
-                    <use href="/hcb-home/story/story-icons.svg#briefcase"></use>
-                  </svg>
-                  <span>Workshop supplies</span>
-                  -$30.00
-                </div>
                 <div class="gift-row gift-income">
                   <svg aria-hidden="true" class="gift-icon gift-icon-support">
                     <use href="/hcb-home/story/story-icons.svg#support"></use>
                   </svg>
-                  <span>Anonymous donation</span>
-                  $150.00
+                  <span>Donation from Sam Rivera</span>
+                  <%= render_money(previous_gift) %>
                 </div>
-                <div class="gift-row">
+                <div class="gift-row gift-income">
                   <svg aria-hidden="true" class="gift-icon gift-icon-briefcase">
                     <use href="/hcb-home/story/story-icons.svg#briefcase"></use>
                   </svg>
-                  <span>Venue rental</span>
-                  -$55.00
-                </div>
-                <div class="gift-row gift-income">
-                  <svg aria-hidden="true" class="gift-icon gift-icon-support">
-                    <use href="/hcb-home/story/story-icons.svg#support"></use>
-                  </svg>
-                  <span>Anonymous donation</span>
-                  $250.00
+                  <span>Community grant</span>
+                  <%= render_money(grant) %>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <%# hcb-mobile donations/process.tsx, ready and success %>
-      <div class="gift-process">
-        <div class="gift-top"><span>Done</span> Process Donation</div>
-        <div class="gift-stack">
-          <div class="gift-ready">
-            <div class="gift-disc"><%= inline_icon "card" %></div>
-            Donation amount
-            <div class="gift-total">$25.00</div>
-            from Sam Rivera
-            <div class="gift-bottom">
-              <div class="gift-tap">Tap to Pay on iPhone</div>
-              <div>Show QR Code</div>
-            </div>
-          </div>
-          <div class="gift-success">
-            <div class="gift-disc">
-              <svg class="gift-icon"><use href="/hcb-home/story/story-icons.svg#checkmark-circle"></use></svg>
-            </div>
-            <strong>$25.00</strong>
-            <b>Thank you, Sam Rivera!</b>
-            Donation completed successfully
-            <div class="gift-sent">
-              <div><%= inline_icon "email" %> Receipt sent to</div>
-              <b>sam@example.org</b>
-            </div>
-            <div class="gift-bottom"><div>Done</div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <%# Physical PaymentCard and CardChip from hcb-mobile %>
-    <div class="gift-plastic gift-contactless">
-      <%= inline_icon "bank-account" %>
-      <svg viewBox="0 0 197 131" fill="#d1cab9">
-        <rect width="197" height="131" rx="26" />
-        <path d="M0 26H47Q71 26 71 50V77Q71 101 47 101H0M197 29H149Q125 29 125 53V80Q125 104 149 104H197M71 0V131M125 0V131M0 47H71M0 83H71M125 47H197M125 83H197" fill="none" stroke="#6f6666" stroke-width="4" />
-      </svg>
-      •••• •••• •••• 1234
-      <div>Sam Rivera <span>Active</span></div>
     </div>
   </div>
 <% end %>

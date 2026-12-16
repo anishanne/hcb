@@ -2,7 +2,7 @@
 
 <%= render layout: "static_pages/home/story", locals: {
       steps: %w[Issue Card Spend Receipt],
-      description: "A teammate issues a virtual card, spends $32 at Print Shop and replies to the charge email with a receipt. The email updates to show the receipt is attached."
+      description: "A teammate issues a virtual card, spends $32 at Print Shop and adds a receipt to the transaction."
     } do %>
   <%# stripe_cards/form, for a teammate with a verified account %>
   <div class="gift-web gift-order">
@@ -121,18 +121,55 @@
       </div>
     </div>
   </div>
-  <%= render layout: "static_pages/home/story_mail" do %>
-    <%# canonical_pending_transaction_mailer/notify_approved and its live receipt status image %>
-    <p>A charge of -$32.00 at 'Print Shop' occurred on your card for Reboot ending in 4242.</p>
-    <div class="gift-stack gift-status">
-      <%= image_tag "receipt_status_upload.png", alt: "", class: "gift-missing" %>
-      <%= image_tag "receipt_status_uploaded.png", alt: "", class: "gift-attached" %>
+  <%# Read-only excerpts from hcb_codes/show, stripe_card_receipts and receipts/{list_v2,receipt,form_v3}. %>
+  <div class="gift-web gift-receipts">
+    <div class="gift-person">
+      <strong>Print Shop</strong>
+      <span>-$32.00</span>
     </div>
-    <p>
-      Alternatively, <em>reply to this email with an image or PDF receipt attached</em>.
-      When responding with a receipt, include a line beginning with <em>@rename</em> to rename
-      the transaction or with <em>@tag</em> to tag the transaction.
-    </p>
-    <%= image_tag "home/receipt.webp", alt: "", class: "gift-reply" %>
-  <% end %>
+    <div class="gift-stack">
+      <p class="card__banner bg-pending slate bold flex items-center mt0 mb0 gift-missing">
+        <%= inline_icon "important", size: 24, class: "mr2" %>
+        This transaction is missing a receipt
+      </p>
+      <p class="card__banner bg-success white bold flex items-center mt0 mb0 gift-attached">
+        <%= inline_icon "checkmark", size: 24, class: "mr2" %>
+        1 receipt added
+      </p>
+    </div>
+    <h3 class="section-title">Receipts</h3>
+    <div class="receipts-gallery">
+      <ul class="grid grid--medium-narrow text-left w-100 mt0 receipts_list">
+        <li class="receipt flex flex-col relative mb1 card receipt--card">
+          <span class="pointer receipt__preview">
+            <%= image_tag "home/receipt.webp", alt: "", class: "card p0 receipt--image" %>
+          </span>
+          <footer class="receipt__info">
+            <div class="receipt__heading">
+              <span class="receipt__name">print.webp</span>
+              <span class="receipt__size">11.6 KB</span>
+            </div>
+            <span class="receipt__meta">You added just now</span>
+          </footer>
+        </li>
+      </ul>
+      <div class="receipt-uploader">
+        <div class="receipt-ticket">
+          <div class="receipt-ticket__main">
+            <span class="receipt-ticket__icon" aria-hidden="true">
+              <%= inline_icon "plus", size: 36, class: "receipt-ticket__glyph receipt-ticket__glyph--add" %>
+            </span>
+            <span class="receipt-ticket__text">
+              <strong class="receipt-ticket__title">Add a receipt</strong>
+              <span class="receipt-ticket__hint">
+                <span class="receipt-ticket__hint--pointer">Click, or drop a file here</span>
+                <span class="receipt-ticket__hint--touch">Tap to take a photo or choose a file</span>
+              </span>
+              <span class="receipt-ticket__limits">Images or PDFs, up to <%= number_to_human_size Receipt::MAX_FILE_SIZE %></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 <% end %>

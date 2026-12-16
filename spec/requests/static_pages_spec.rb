@@ -166,8 +166,13 @@ RSpec.describe "Static pages", type: :request do
         assert_select ".hcb-choice button[data-show=?][aria-controls=?]", panel, "hc-t-#{panel}"
         assert_select ".hcb-demo [data-img=?] [data-controller=home--story]", panel
       end
-      assert_select ".hcb-choice button[data-show=reimbursements]", text: /Reimburse volunteers/
-      assert_select ".hcb-choice button[data-show=contractors]", text: /Pay contractors/
+      assert_select ".hcb-demo [data-img=donations] [data-step]", count: 3
+      assert_select ".gift-counter span:last-child", text: "$1,275.00"
+      assert_select ".hcb-choice button[data-show=cards]", text: /Manage team spending/
+      assert_select ".gift-receipts .receipts-gallery .receipt--card"
+      assert_select ".hcb-directory", text: /Browse all public projects/
+      assert_select ".hcb-choice button[data-show=reimbursements]", text: /Reimburse your team/
+      assert_select ".hcb-choice button[data-show=contractors]", text: /Pay people/
       assert_select "#how-it-works a[href='https://hcb.hackclub.com/reboot']", count: 1
       assert_select "#hc-t-books a[href='https://hcb.hackclub.com/reboot']"
     end

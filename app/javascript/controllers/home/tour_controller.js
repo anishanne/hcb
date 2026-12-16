@@ -1,11 +1,11 @@
 import { Controller } from '@hotwired/stimulus'
 
 const labels = {
-  cards: 'Team cards in HCB',
+  cards: 'Buying supplies and adding a receipt',
   books: 'A sample public ledger in Transparency Mode',
-  donations: 'Sample donation to Reboot',
-  reimbursements: 'Reimbursing a volunteer for a hotel stay',
-  contractors: 'Paying an illustrator for Reboot’s winter cover',
+  donations: 'Receiving a donation and tracking your balance',
+  reimbursements: 'Reimbursing a teammate for a hotel stay',
+  contractors: 'Paying an illustrator for a winter cover',
 }
 
 export default class extends Controller {

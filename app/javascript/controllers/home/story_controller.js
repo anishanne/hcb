@@ -19,12 +19,12 @@ const visible = { opacity: 1 }
 // Times in milliseconds. A step can span several effects on the same screen.
 const stories = {
   donations: {
-    steps: [0, 4000, 7100, 10400, 14400],
-    stills: [3450, 5600, 9060, 12200],
+    steps: [0, 4000, 7100, 10800],
+    stills: [3450, 5600, 9060],
     draw({ screen, type, press, track, fade, insert }) {
       screen('.gift-form', 0, 4000)
       screen('.gift-mail', 4000, 7100)
-      screen('.gift-device', 7100, 14400)
+      screen('.gift-device', 7100, 10800)
       type('.gift-amount', 260, 710)
       type('.gift-name', 805, 1450)
       type('.gift-email', 1570, 2470)
@@ -35,8 +35,8 @@ const stories = {
 
       // Scroll the tabular amounts in sync with the incoming ledger entry.
       track('.gift-counter > div', [
-        [7900, { transform: 'none', easing: 'steps(10, end)' }],
-        [8800, { transform: 'translateY(-1000%)' }],
+        [7900, { transform: 'none' }],
+        [8430, { transform: 'translateY(-100%)' }],
       ])
       insert('.gift-ledger', '.gift-credit', 7900)
       track('.gift-handset', [
@@ -44,38 +44,6 @@ const stories = {
         [8560, { transform: 'translateY(3%) scale(1.13)' }],
         [9860, { transform: 'translateY(3%) scale(1.13)' }],
         [10540, shown],
-      ])
-      track('.gift-overview', [
-        [10200, shown],
-        [10500, { opacity: 0, transform: 'translateX(-25%)' }],
-      ])
-      track('.gift-process', [
-        [10200, { opacity: 0, transform: 'translateX(40%)' }],
-        [10600, shown],
-      ])
-      press('.gift-tap', 11100)
-      track('.gift-contactless', [
-        [
-          11400,
-          { opacity: 0, transform: 'translate(95%, -65%) rotate(24deg)' },
-        ],
-        [
-          11900,
-          { opacity: 1, transform: 'translate(28%, -14%) rotate(13deg)' },
-        ],
-        [12180, { opacity: 1, transform: 'rotate(6deg) scale(.94)' }],
-        [12450, { opacity: 1, transform: 'rotate(6deg) scale(.94)' }],
-        [
-          12900,
-          { opacity: 0, transform: 'translate(90%, -64%) rotate(22deg)' },
-        ],
-      ])
-      fade('.gift-ready', 12500, false)
-      fade('.gift-success', 12650)
-      track('.gift-success .gift-disc', [
-        [12650, { transform: 'scale(.5)' }],
-        [13000, { transform: 'scale(1.08)' }],
-        [13250, shown],
       ])
     },
   },
@@ -85,7 +53,7 @@ const stories = {
     draw({ screen, press, track, fade, insert }) {
       screen('.gift-order', 0, 3200)
       screen('.gift-device', 3200, 9200)
-      screen('.gift-mail', 9200, 13200)
+      screen('.gift-receipts', 9200, 13200)
       press('.gift-virtual', 640)
       fade('.gift-ring', 780)
       press('.gift-issue', 2590)
@@ -102,20 +70,17 @@ const stories = {
         [6200, shown],
         [7220, { transform: 'translateY(-5%) scale(1.14)' }],
       ])
-      track('.gift-reply', [
-        [
-          10200,
-          { opacity: 0, transform: 'translate(70%, 170%) rotate(16deg)' },
-        ],
-        [10800, { opacity: 1, transform: 'translateY(36%) rotate(6deg)' }],
-        [11300, { opacity: 1, transform: 'translateY(36%) rotate(6deg)' }],
-        [11800, { opacity: 0, transform: 'translate(-40%, -60%) scale(.2)' }],
+      press('.receipt-ticket', 10100)
+      track('.receipt-uploader', [
+        [10500, { transform: 'translateX(calc(-50% - 0.5em))' }],
+        [11100, shown],
       ])
-      fade('.gift-missing', 11650, false)
-      track('.gift-attached', [
-        [11700, enter],
-        [12100, shown],
+      track('.receipt--card', [
+        [10700, enter],
+        [11200, shown],
       ])
+      fade('.gift-missing', 10700, false)
+      fade('.gift-attached', 10880)
     },
   },
   reimbursements: {
@@ -149,12 +114,12 @@ const stories = {
       ])
       fade('.gift-pending', 9350)
       track('.gift-paid .badge', [
-        [11100, enter],
-        [11550, shown],
+        [11600, enter],
+        [12050, shown],
       ])
       track('.gift-payout', [
-        [11450, enter],
-        [11900, shown],
+        [11100, enter],
+        [11550, shown],
       ])
     },
   },
