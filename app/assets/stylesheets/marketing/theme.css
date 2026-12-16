@@ -13,20 +13,49 @@ html[data-theme='dark'] {
 
 body.marketing {
   --hcb-nav-height: 56px;
-  --hcb-paper: var(--bg-color);
-  --hcb-white: light-dark(var(--white), #252429);
-  --hcb-ink: light-dark(var(--black), var(--snow));
-  --hcb-text: light-dark(var(--slate), var(--smoke));
-  --hcb-muted: var(--muted-text);
-  --hcb-line: light-dark(var(--smoke), var(--table-border));
-  --hcb-red: var(--primary);
-  --hcb-link: color-mix(in srgb, var(--primary) 78%, light-dark(black, white));
-  --foreground: var(--hcb-ink);
-  --background: var(--hcb-paper);
+  --hcb-paper: light-dark(#fdfaf5, #1c1e22);
+  --hcb-white: light-dark(#fff, #16181c);
+  --hcb-ink: light-dark(#1a202a, #fffaf4);
+  --hcb-text: light-dark(#424957, #d7dce3);
+  --hcb-muted: light-dark(#565e69, #c2c7cf);
+  --hcb-line: light-dark(#dcdad5, #3c4047);
+  --hcb-link: light-dark(#1a4fb9, #9fc2ff);
+  --hcb-hero-copy: light-dark(#2d405f, #e0ebff);
+  --hcb-blue: light-dark(#235cca, #19499f);
+  --hcb-sky: linear-gradient(
+    light-dark(#f3f8ff, #1b202b),
+    light-dark(#d5e7ff, #1b2b48) 52%,
+    light-dark(#a1c5ff, #1b376e) calc(100% - 76px),
+    var(--hcb-blue)
+  );
   display: block;
   background: var(--hcb-paper);
   color: var(--hcb-ink);
   overflow-x: clip;
+}
+
+/* Retain the app button and its focus ring on the blue and cream surfaces. */
+body.marketing .btn.bg-primary {
+  background-color: light-dark(#17171d, #fff6eb);
+  color: light-dark(#fff, #17171d) !important;
+}
+
+body.marketing .btn.bg-primary:is(:hover, :focus-visible) {
+  background-color: light-dark(#163a79, #d5e7ff);
+}
+
+body.marketing .btn.bg-primary:active {
+  background-color: light-dark(#102b59, #a1c5ff);
+}
+
+/* Scope the palette to the marketing dialog so the standalone login stays unchanged. */
+.home-login #login-title,
+.home-login form a {
+  color: var(--hcb-link);
+}
+
+.marketing :focus-visible {
+  outline-color: var(--hcb-link);
 }
 
 .marketing > footer {

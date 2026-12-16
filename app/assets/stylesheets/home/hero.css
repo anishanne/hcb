@@ -37,7 +37,7 @@
       transparent 64%,
       currentColor 85%
     );
-    color: color-mix(in srgb, var(--muted) 35%, transparent);
+    color: light-dark(#1852ae59, #87beff66);
   }
   @container hcb-page (max-width:695px) {
     .hcb-hero-in::before {
@@ -48,7 +48,7 @@
         url('/hcb-home/desk.svg') center/contain no-repeat;
       mask-composite: intersect;
       background: linear-gradient(transparent 26%, currentColor 54%);
-      color: color-mix(in srgb, var(--muted) 52%, transparent);
+      color: light-dark(#1852ae88, #87beff90);
     }
   }
   .hcb-act {
@@ -269,7 +269,7 @@
     font-size: clamp(0.75rem, 1.1cqw, 1rem);
     font-weight: 600;
     line-height: 1.15;
-    color: var(--hcb-ink);
+    color: var(--hcb-hero-copy);
     text-align: center;
     text-wrap: balance;
   }
@@ -455,12 +455,15 @@
 #hcb-home {
   /* Hero */
   .hcb-hero {
+    background: var(--hcb-blue);
     padding-bottom: clamp(14px, 1.8cqw, 30px);
   }
   .hcb-hero-in {
     max-width: none;
     overflow: clip;
-    background: linear-gradient(var(--hcb-white), var(--hcb-paper));
+    background: var(--hcb-sky);
+    --hcb-link: light-dark(#192d4c, #dbe8ff);
+    --hcb-muted: var(--hcb-link);
   }
   .hcb-heading {
     padding: clamp(32px, 3.5cqw, 64px) 0 44px;
@@ -474,7 +477,7 @@
     font-size: 1.25rem;
     margin-top: 22px;
     text-wrap: balance;
-    color: var(--hcb-text);
+    color: var(--hcb-hero-copy);
   }
   .hcb-act {
     margin-top: 26px;
@@ -594,7 +597,7 @@
   .hcb-proof {
     position: relative;
     text-align: center;
-    color: var(--hcb-muted);
+    color: white;
     padding-top: 16px;
   }
   .hcb-proof h2 {
@@ -604,11 +607,21 @@
     letter-spacing: normal;
   }
   .hcb-motion {
+    background-color: transparent;
+    color: white;
+    box-shadow: inset 0 0 0 1px currentColor;
     position: absolute;
     right: 4%;
     top: 8px;
     width: 36px;
     padding: 0;
+  }
+  .hcb-motion:is(:hover, :focus-visible) {
+    background-color: #ffffff26;
+  }
+  :is(.hcb-proof, .hcb-audits) :focus-visible,
+  .hcb-guide:focus-visible {
+    outline-color: white;
   }
   .hcb-motion svg {
     margin: 0;
@@ -668,10 +681,6 @@
   .hcb-logos li img {
     width: var(--cap);
     max-width: none;
-    filter: brightness(0);
-    opacity: 0.82;
-  }
-  [data-dark='true'] & .hcb-logos li img {
     filter: brightness(0) invert(1);
   }
   .hcb-logos [data-mark='coefficient'] {
@@ -710,6 +719,8 @@
     object-fit: cover;
   }
   .hcb-audits {
+    color: white;
+    --hcb-link: white;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -743,6 +754,9 @@
   }
 
   .hcb-guide {
+    color: white;
+    background: light-dark(#08163a4d, #0a162e85);
+    box-shadow: inset 0 0 0 1px #ffffff3d;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -753,7 +767,7 @@
   }
   .hcb-guide .hcb-orbit {
     width: 40px;
-    color: var(--primary);
+    color: inherit;
   }
   .hcb-guide-copy {
     max-width: none;
@@ -765,8 +779,8 @@
   .hcb-guide h2 {
     font-size: 1.25rem;
   }
-  .hcb-guide p {
-    color: var(--hcb-text);
+  .hcb-guide :is(h2, p) {
+    color: inherit;
   }
   .hcb-guide-cta {
     display: flex;
@@ -774,7 +788,6 @@
     flex: none;
     gap: 6px;
     margin-left: auto;
-    color: var(--hcb-link);
     font-weight: 600;
   }
   @container hcb-page (max-width:695px) {

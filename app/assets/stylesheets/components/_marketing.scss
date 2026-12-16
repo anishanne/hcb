@@ -114,7 +114,7 @@
 
 .mk-table-wrap.is-stuck thead .mk-table__hcb {
   box-shadow:
-    inset 0 3px 0 $red,
+    inset 0 3px 0 var(--hcb-link),
     0 6px 11px -7px rgba($black, 0.32);
 }
 
@@ -161,9 +161,9 @@
     border-bottom: 0;
   }
 
-  // Highlighted HCB column: a soft tint + a red accent on the header — no heavy box.
+  // Highlighted HCB column: a soft tint + a blue accent on the header — no heavy box.
   &__hcb {
-    background: rgba($red, 0.06);
+    background: color-mix(in srgb, var(--hcb-link) 6%, transparent);
     color: var(--hcb-ink);
 
     strong {
@@ -174,7 +174,7 @@
   thead .mk-table__hcb {
     color: var(--hcb-link);
     background: color-mix(in srgb, var(--hcb-link) 7%, var(--hcb-white));
-    box-shadow: inset 0 3px 0 $red;
+    box-shadow: inset 0 3px 0 var(--hcb-link);
   }
 
   // Desktop layout; on mobile the table becomes stacked cards (below). Option values are
@@ -358,8 +358,8 @@
   }
 
   .mk-table tbody td.mk-table__hcb {
-    background: rgba($red, 0.06);
-    border-color: rgba($red, 0.22);
+    background: color-mix(in srgb, var(--hcb-link) 6%, transparent);
+    border-color: color-mix(in srgb, var(--hcb-link) 22%, transparent);
     color: var(--hcb-ink);
 
     &::before {
@@ -405,9 +405,9 @@
     color: var(--hcb-text);
   }
 
-  // HCB is the recommended option: a filled red chip, cohesive with its red card, so it reads as best.
+  // HCB is the recommended option: match the chip to the highlighted column.
   .mk-table tbody td.mk-table__hcb[data-status='yes']::after {
-    background: $red;
+    background: var(--hcb-blue);
     color: white;
   }
 }
@@ -666,7 +666,7 @@
 
   &.is-active {
     color: var(--hcb-link);
-    background: color-mix(in srgb, var(--hcb-red) 8%, transparent);
+    background: color-mix(in srgb, var(--hcb-link) 8%, transparent);
     font-weight: 600;
   }
 }

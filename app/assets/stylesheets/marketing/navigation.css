@@ -59,7 +59,7 @@
   inset: auto 0 -5px;
   height: 2px;
   border-radius: 2px;
-  background: var(--hcb-red);
+  background: var(--hcb-link);
   opacity: 0;
   transform: scaleX(0.6);
 }
@@ -189,8 +189,8 @@ body:has(> .hcb-welcome:not([hidden])) {
   gap: 0 5px;
   padding-inline: 44px;
   min-height: var(--hcb-welcome-height);
-  background: color-mix(in srgb, var(--primary) 10%, var(--hcb-white));
-  color: var(--hcb-ink);
+  background: var(--hcb-blue);
+  color: white;
   font-size: 0.875rem;
 
   a {
@@ -199,7 +199,7 @@ body:has(> .hcb-welcome:not([hidden])) {
     gap: 4px;
     min-height: 36px;
     font-weight: 700;
-    color: var(--hcb-link);
+    color: inherit;
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
   }
@@ -229,7 +229,7 @@ body:has(> .hcb-welcome:not([hidden])) {
   }
 
   :focus-visible {
-    outline: 2px solid currentColor;
+    outline: 2px solid white;
     outline-offset: -2px;
   }
 }

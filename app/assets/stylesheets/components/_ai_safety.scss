@@ -61,7 +61,8 @@
   isolation: isolate;
   overflow: hidden;
   border-bottom: 1px solid var(--hcb-line);
-  --wave: color-mix(in srgb, var(--muted) 48%, transparent);
+  background: var(--hcb-sky);
+  --wave: light-dark(#235cca70, #91bdff70);
   &::before {
     content: '';
     position: absolute;
@@ -79,6 +80,10 @@
     padding-block: clamp(64px, 6.5vw, 96px);
   }
   .mk-ais__head {
+    --hcb-link: light-dark(#123c83, #bcd8ff);
+    p {
+      color: var(--hcb-hero-copy);
+    }
     > p:first-of-type {
       max-width: 48ch;
       font-size: var(--lead);

@@ -125,7 +125,7 @@
     overflow: hidden;
   }
   .hcb-demo[data-show='donations'] {
-    --hcb-accent: var(--primary);
+    --hcb-accent: var(--hcb-link);
   }
   .hcb-demo[data-show='reimbursements'] {
     --hcb-accent: var(--success);
@@ -1341,10 +1341,9 @@
   }
   .gift-controls {
     --hcb-text: #e0e6ed;
-    --hcb-link: #ff8192;
+    --hcb-link: #a1c5ff;
     --hcb-muted: #c2c7cf;
     --hcb-line: #515560;
-    --hcb-red: #ff7185;
     display: flex;
     align-items: center;
     gap: clamp(4px, 1.5cqw, 10px);
@@ -1388,7 +1387,7 @@
     display: block;
     height: 100%;
     width: 100%;
-    background: var(--hcb-red);
+    background: var(--hcb-link);
     transform-origin: left;
   }
   .gift-controls :is([data-toggle], [data-replay]) {

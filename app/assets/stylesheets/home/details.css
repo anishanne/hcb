@@ -119,7 +119,7 @@
     display: block;
     width: 100%;
     height: 44px;
-    accent-color: var(--primary);
+    accent-color: var(--hcb-link);
     cursor: pointer;
     margin: 6px 0;
   }
@@ -311,7 +311,7 @@
     padding-inline: 0;
   }
   .hcb-presets button[aria-pressed='true'] {
-    box-shadow: inset 0 0 0 2px var(--primary);
+    box-shadow: inset 0 0 0 2px var(--hcb-link);
   }
   .hcb-calculator h3 {
     margin: 24px 0 12px;
@@ -480,13 +480,13 @@
     border-bottom-width: 2px;
   }
   .hcb-compare tr > :nth-child(2) {
-    background: color-mix(in srgb, var(--primary) 6%, transparent);
+    background: color-mix(in srgb, var(--hcb-link) 6%, transparent);
     color: var(--hcb-ink);
     font-weight: 700;
   }
   .hcb-compare thead th:nth-child(2) {
     border-radius: 12px 12px 0 0;
-    border-bottom-color: var(--primary);
+    border-bottom-color: var(--hcb-link);
   }
   .hcb-compare .hcb-group th:first-child {
     padding: 1.1em 0 0.55em;
