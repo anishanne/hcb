@@ -10,7 +10,6 @@
 
 <% title = grantmaker ? "Funding AI safety research through a 501(c)(3)" : "Fiscal sponsorship for AI safety teams" %>
 <% content_for :title, title %>
-<%= render "marketing/guide_header", audience: grantmaker ? "AI safety grantmakers" : "AI safety teams" %>
 
 <% content_for :head do %>
   <% description = if grantmaker
@@ -39,7 +38,6 @@
   <meta name="twitter:description" content="<%= description %>">
   <meta name="twitter:image" content="<%= share_image %>">
 
-  <link rel="preload" as="font" type="font/woff2" href="/fonts/inter/latin.woff2" crossorigin>
   <link rel="preconnect" href="https://cdn.hackclub.com">
 
   <%# Static helper data only, never params or flash. The FAQPage matches the visible Q&A below. %>
@@ -85,7 +83,7 @@
           <a class="ais-button plausible-event-name=AIS+Diligence+CTA" href="<%= packet_path %>" data-action="click->diligence-modal#open" data-diligence-modal-target="trigger">Request due-diligence packet</a>
           <p class="ais-crosslink">Receiving a grant? <a href="<%= team_path %>">For research teams <span aria-hidden="true">→</span></a></p>
         <% else %>
-          <h1 class="ais-research-title">Accept research grants without forming a nonprofit.</h1>
+          <h1>Accept research grants without forming a nonprofit.</h1>
           <p>HCB helps AI safety researchers and teams accept funding, run payroll, and pay for compute.
             <span class="mk-ais__qualifier">For committed grants or grants in final diligence.</span>
           </p>

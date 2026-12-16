@@ -26,16 +26,18 @@
         <a href="#who-can-apply">Who can apply?</a>
       </div>
     </div>
-    <div class="hcb-objects" data-controller="home--photos" data-action="pointerover->home--photos#peek pointerout->home--photos#leave" aria-hidden="true">
+    <div class="hcb-objects" data-controller="home--photos" data-action="pointerover->home--photos#peek pointerout->home--photos#leave">
       <div class="hcb-plastic">
-        <div class="hcb-card-face">
+        <button type="button" class="hcb-card-face" aria-label="Freeze sample card" aria-pressed="false" data-action="home--photos#toggleFreeze">
+          <%= inline_icon "freeze", "aria-hidden": true %>
           <img src="<%= image_path "home/emburse-chip.svg" %>" alt="">
           <span>•••• •••• •••• 2018</span>
           <strong>
             HACK CLUB
             <small>ACTIVE</small>
+            <small>FROZEN</small>
           </strong>
-        </div>
+        </button>
       </div>
       <div class="hcb-photo">
         <div class="hcb-paperpic"><img alt="" src="<%= image_path "home/hackers.webp" %>"></div>
@@ -91,7 +93,10 @@
       <h2>Working on AI safety?</h2>
       <p>Grant agreements, US payroll, and global contractor payouts.</p>
     </div>
-    <span class="hcb-guide-cta">HCB for AI safety</span>
+    <span class="hcb-guide-cta">
+      HCB for AI safety
+      <svg class="hcb-arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-rt" /></svg>
+    </span>
   </a>
   <div class="hcb-audits hcb-wrap">
     <strong>Clean CPA audits (FY2021 – FY2025)</strong>
@@ -99,6 +104,9 @@
       Audits &amp; Form 990s
       <svg class="hcb-ext" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-er" /></svg>
     </a>
-    <a class="hcb-foot-link" href="<%= funders_path %>">Guide for funders</a>
+    <a class="hcb-foot-link" href="<%= funders_path %>">
+      Guide for funders
+      <svg class="hcb-arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="#hcb-rt" /></svg>
+    </a>
   </div>
 </section>

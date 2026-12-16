@@ -1,17 +1,11 @@
-<% turbo_page_requires_reload %>
-
-<main id="main" tabindex="-1" data-controller="home--tips">
-  <div id="hcb-home">
-    <article aria-label="HCB fiscal sponsorship">
-      <%= render "static_pages/home/icons" %>
-      <%= render "static_pages/home/hero" %>
-      <%= render "static_pages/home/tour" %>
-      <%= render "static_pages/home/projects" %>
-      <%= render "static_pages/home/fees" %>
-      <%= render "static_pages/home/comparison" %>
-      <%= render "static_pages/home/questions" %>
-      <%= render "static_pages/home/about" %>
-    </article>
-    <%= render "static_pages/home/login" %>
-  </div>
-</main>
+<div id="hcb-home" data-controller="home--tips">
+  <article aria-label="HCB fiscal sponsorship">
+    <%= render "static_pages/home/hero" %>
+    <%= render "static_pages/home/tour" %>
+    <%= render "static_pages/home/projects" %>
+    <%= render "static_pages/home/fees" %>
+    <%= render "static_pages/home/comparison" %>
+    <%= render "static_pages/home/questions" %>
+    <%= render "static_pages/home/about" %>
+  </article>
+</div>

@@ -24,6 +24,8 @@ RSpec.describe "Static pages", type: :request do
       assert_select "a[href=?]", new_application_path
       assert_select ".hcb-hero form", count: 0
       assert_select ".hcb-sub-signin[href=?][aria-controls=home-login]", auth_users_path, text: "Sign in"
+      assert_select ".hcb-sub-signin use[href='#hcb-rt']"
+      assert_select ".hcb-guide-cta use[href='#hcb-rt']"
       assert_select "a[href=?]", auth_users_path(signup: true), count: 0
       assert_select "dialog#home-login[data-show-on-load=false] form[action=?] input[type=email][required]", logins_path
       assert_select "a[aria-controls=home-login]", count: 3
@@ -36,7 +38,7 @@ RSpec.describe "Static pages", type: :request do
 
       [funders_path, ai_safety_path].each do |path|
         assert_select ".hcb-sub-links a[href=?]", path
-        assert_select ".hcb-sub-end a[href=?]", path
+        assert_select "main a[href=?] use[href='#hcb-rt']", path
         assert_select "footer a[href=?]", path
         assert_select "a[href=?][target]", path, count: 0
         assert_select "a[href=?][rel]", path, count: 0
@@ -81,6 +83,37 @@ RSpec.describe "Static pages", type: :request do
       follow_redirect!
       assert_select "h1", text: /Welcome to HCB/
       assert_select ".home-login", count: 0
+    end
+  end
+
+  describe "GET /home" do
+    it "renders the marketing home with sign-in and local section links" do
+      get home_path
+
+      expect(response).to have_http_status(:ok)
+      assert_select "h1", text: /Raise more through\s+fiscal sponsorship/
+      assert_select ".hcb-subnav a[href='#fees']", text: "Pricing"
+      assert_select "#home-login form[action=?] input[name=remember_me]", logins_path
+      assert_select "button[aria-label='Freeze sample card'][aria-pressed=false]"
+    end
+
+    it "offers the dashboard and Apply without a login form to signed-in users" do
+      user = create(:user, verified: true, phone_number: "+18556254225")
+      session = create(:user_session, user:, verified: true, expiration_at: 1.hour.from_now)
+      allow_any_instance_of(SessionsHelper).to receive(:find_current_session).and_return(session)
+
+      get home_path
+
+      expect(response).to have_http_status(:ok)
+      assert_select "h1", text: /Raise more through\s+fiscal sponsorship/
+      assert_select ".hcb-subnav a[href=?]", root_path, text: "Dashboard"
+      assert_select ".hcb-sub-signin use[href='#hcb-rt']"
+      assert_select ".hcb-subnav a[href=?]", new_application_path, text: "Apply"
+      assert_select "dialog#home-login, form[action=?], [aria-controls=home-login]", logins_path, count: 0
+
+      get root_path
+      assert_select "h1", text: /Welcome to HCB/
+      assert_select ".hcb-subnav", count: 0
     end
   end
 

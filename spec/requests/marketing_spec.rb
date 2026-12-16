@@ -59,14 +59,14 @@ RSpec.describe "Funders landing page", type: :request do
       expect(response.body).to include("budget, and your timeline")
     end
 
-    it "keeps campaign discovery in the footer" do
+    it "links to related guides from the shared header and footer" do
       get funders_path
 
       page = Nokogiri::HTML(response.body)
-      expect(page.css(".marketing-nav a").map { |link| link["href"] }).to eq([root_path, auth_users_path, "#talk-to-us"])
+      assert_select ".hcb-subnav a[aria-current=page][href=?]", funders_path
       expect(page.css("main a[href*='/for/ai-safety']")).to be_empty
-      expect(page.css(".marketing-footer a").map { |link| link["href"] }).to include(ai_safety_path, ai_safety_grantmakers_path)
-      current = page.css(".marketing-footer a[aria-current=page]")
+      expect(page.css(".site-footer a").map { |link| link["href"] }).to include(ai_safety_path, ai_safety_grantmakers_path)
+      current = page.css(".site-footer a[aria-current=page]")
       expect(current.map { |a| a.text.squish }).to eq(["For funders"])
     end
 
@@ -77,14 +77,17 @@ RSpec.describe "Funders landing page", type: :request do
       expect(response).to have_http_status(:found)
     end
 
-    # Signed-out funders are funnelled to "Talk to our team" (which scrolls to the inquiry
-    # form), NOT to signup — we want a conversation first, not a self-serve account.
-    it "shows the signed-out nav (Log in / Talk to our team), not a dashboard link" do
+    it "shows the home sections, Apply and sign-in alongside the grant inquiry" do
       get funders_path
 
-      expect(response.body).to include("Log in")
-      expect(response.body).to include("Talk to our team")
-      expect(response.body).not_to include(">Dashboard<")
+      assert_select ".hcb-sub-sections a[href=?]", root_path(anchor: "how-it-works")
+      assert_select ".hcb-sub-sections a[href=?]", root_path(anchor: "organizations")
+      assert_select ".hcb-sub-sections a[href=?]", root_path(anchor: "fees")
+      assert_select ".hcb-sub-sections a[href=?]", root_path(anchor: "comparison")
+      assert_select ".hcb-subnav a[href=?]", new_application_path, text: "Apply"
+      assert_select ".hcb-subnav a[href=?]", auth_users_path, text: "Sign in"
+      assert_select "#home-login form[action=?] input[name=remember_me]", logins_path
+      assert_select "#talk-to-us form[action=?] input[name=subtitle]", funder_inquiry_path
     end
 
     # The rest of the app is noindex; this page opts back in (an after_action strips the
@@ -105,8 +108,9 @@ RSpec.describe "Funders landing page", type: :request do
       get funders_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Dashboard")
-      expect(response.body).not_to include(">Log in<")
+      assert_select ".hcb-subnav a[href=?]", root_path, text: "Dashboard"
+      assert_select ".hcb-subnav a[href=?]", home_path(anchor: "fees")
+      assert_select "#home-login", count: 0
     end
   end
 
@@ -349,7 +353,8 @@ RSpec.describe "Funders landing page", type: :request do
 
     it "renders grouped questions and answers, server-side" do
       get funders_faq_path
-      expect(Nokogiri::HTML(response.body).at_css(".marketing-nav .marketing-btn")["href"]).to eq(funders_path(anchor: "talk-to-us"))
+      assert_select ".hcb-subnav a[aria-current=page][href=?]", funders_path
+      assert_select "main a[href=?]", funders_path(anchor: "talk-to-us"), text: "Talk to our team"
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Funder questions, answered")

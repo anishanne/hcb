@@ -18,7 +18,7 @@ RSpec.describe "AI safety landing page", type: :request do
       get ai_safety_path
 
       expect(response).to have_http_status(:ok)
-      expect(page.at_css(".marketing-nav__brand").text.squish).to eq("HCB for AI safety teams")
+      assert_select ".hcb-sub-brand[href=?]", root_path, text: "HCB"
       expect(page.at_css("h1").text.squish).to eq("Accept research grants without forming a nonprofit.")
       expect(page.at_css(".mk-ais__qualifier").text.squish).to eq("For committed grants or grants in final diligence.")
       expect(response.headers["X-Robots-Tag"]).to be_nil
@@ -198,9 +198,11 @@ RSpec.describe "AI safety landing page", type: :request do
     it "keeps each guide focused and links all three pages in the footer" do
       { ai_safety_path => "AI safety teams", ai_safety_grantmakers_path => "AI safety grantmakers" }.each do |path, label|
         get path
-        expect(page.css(".marketing-nav a").map { |link| link["href"] }).to eq([root_path, auth_users_path, "#talk-to-us"])
-        expect(page.at_css(".marketing-nav__brand").text.squish).to eq("HCB for #{label}")
-        footer = page.at_css(".marketing-footer")
+        assert_select ".hcb-subnav a[aria-current=page][href=?]", ai_safety_path
+        assert_select ".hcb-subnav a[href=?]", root_path(anchor: "fees")
+        assert_select ".hcb-subnav a[href=?]", new_application_path, text: "Apply"
+        assert_select ".hcb-subnav a[aria-controls=home-login]", text: "Sign in"
+        footer = page.at_css(".site-footer")
         expect(footer.css("a[aria-current=page]").map { |a| a.text.squish }).to eq([label])
         expect(footer.css("a").map { |a| a["href"] }).to include(funders_path, ai_safety_path, ai_safety_grantmakers_path)
       end
@@ -208,14 +210,14 @@ RSpec.describe "AI safety landing page", type: :request do
 
     it "keeps the referral through the grantmaker guide, clickable packet links, and diligence modal" do
       get ai_safety_path(ref: "newsletter_1")
-      path = page.at_css(".marketing-footer a[href*=grantmakers]")["href"]
+      path = page.at_css(".site-footer a[href*=grantmakers]")["href"]
       expect(path).to eq("/for/ai-safety/grantmakers?ref=newsletter_1")
       expect(page.at_css(".ais-hero .ais-button + #grantmakers a")["href"]).to eq(path)
       expect(page.css(".ais-content .ais-crosslink")).to be_empty
 
       get path
       packet_href = "/for/ai-safety/grantmakers?ref=newsletter_1&request=diligence#talk-to-us"
-      expect(page.at_css(".marketing-footer a[href^='/for/ai-safety?']")["href"]).to eq("/for/ai-safety?ref=newsletter_1")
+      expect(page.at_css(".site-footer a[href^='/for/ai-safety?']")["href"]).to eq("/for/ai-safety?ref=newsletter_1")
       expect(page.at_css(".ais-hero .ais-button + .ais-crosslink a")["href"]).to eq("/for/ai-safety?ref=newsletter_1")
       expect(page.css(".ais-content .ais-crosslink")).to be_empty
       expect(page.at_css(".ais-packet").text).to include("Form W-9", "Audited financial statements")
@@ -279,11 +281,12 @@ RSpec.describe "AI safety landing page", type: :request do
       end
     end
 
-    it "emits light and dark theme-color tags" do
+    it "respects the shared dark theme preference" do
+      cookies[:theme] = "dark"
       get ai_safety_path
 
-      colors = page.css("meta[name=theme-color]").map { |m| [m["media"], m["content"]] }
-      expect(colors).to include(["(prefers-color-scheme: light)", "#fcfcfb"], ["(prefers-color-scheme: dark)", "#141416"])
+      assert_select "html[data-dark=true]"
+      assert_select "meta[name=theme-color][content='#17171d']"
     end
   end
 

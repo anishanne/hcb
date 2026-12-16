@@ -866,12 +866,6 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .hcb-closing .hcb-closing-legal {
-    margin-top: 16px;
-    font-size: 13px;
-    line-height: 1.45;
-    color: var(--hcb-muted);
-  }
   @container hcb-page (max-width:1200px) {
     .hcb-closing {
       padding-bottom: calc(16cqw + 24px);

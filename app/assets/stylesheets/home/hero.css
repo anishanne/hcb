@@ -1,12 +1,19 @@
 #hcb-home {
   .hcb-hero {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - var(--hcb-nav-height));
+    min-height: calc(100svh - var(--hcb-nav-height));
     overflow: clip;
   }
   .hcb-hero-in {
     position: relative;
-    min-height: calc(var(--px) * 37.5);
-    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1 0 auto;
+    display: grid;
+    align-items: center;
+    min-height: calc(var(--px) * 34);
   }
   .hcb-hero-in::before {
     content: '';
@@ -83,7 +90,7 @@
   }
   .hcb-heading {
     --hcb-muted: light-dark(#192d4c, #dbe8ff);
-    --hcb-text: light-dark(#2d405f, #e0ebff);
+    --hcb-text: var(--hcb-hero-copy);
     position: relative;
     z-index: 2;
     display: flex;
@@ -120,32 +127,9 @@
     gap: 0.41em;
     min-height: 44px;
   }
-  a.hcb-btn {
-    background: var(--foreground);
-    color: var(--background);
-    border-radius: 999px;
-    font: 600 20px/1 var(--font-phantom);
-    white-space: nowrap;
-    min-height: 52px;
-    padding: 0 32px;
-    justify-content: center;
-    gap: 6px;
-    transition:
-      background-color 0.4s ease,
-      color 0.4s ease;
-  }
   .hcb-btn svg {
     width: 16px;
     flex: none;
-    transition: transform 0.2s ease;
-  }
-  a.hcb-btn:hover {
-    background: color-mix(in srgb, var(--red-text) 60%, var(--foreground));
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .hcb-btn:hover svg {
-      transform: translateX(5px);
-    }
   }
   @container hcb-page (max-width:695px) {
     a.hcb-btn {
@@ -162,7 +146,10 @@
     position: absolute;
     inset: 0 auto 0 50%;
     width: 100%;
-    margin-left: -50%;
+    max-width: 1540px;
+    max-height: calc(var(--px) * 36);
+    margin-block: auto;
+    transform: translateX(-50%);
     z-index: 1;
     pointer-events: none;
   }
@@ -172,7 +159,7 @@
     font-size: var(--px);
     z-index: 1;
   }
-  .hcb-objects > div > div {
+  .hcb-objects > div > :first-child {
     width: 100%;
     height: 100%;
     transform: rotate(var(--angle));
@@ -187,7 +174,7 @@
     .hcb-objects img {
       -webkit-user-drag: none;
     }
-    .hcb-objects > div > div {
+    .hcb-objects > div > :first-child {
       transition:
         transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.2s,
         box-shadow 0.35s ease 0.2s;
@@ -203,7 +190,7 @@
       z-index: 3;
       transition-delay: 0s;
     }
-    .hcb-objects > div.is-peeking > div {
+    .hcb-objects > div.is-peeking > :first-child {
       transform: var(--slide) rotate(calc(var(--angle) * 0.3))
         scale(var(--zoom, 1.15));
       box-shadow:
@@ -219,10 +206,13 @@
     width: 21.6em;
     aspect-ratio: 364/224;
     --angle: -8deg;
-    --slide: translate(3%, 7%);
+    --slide: translate(3%, -4%);
     --zoom: 1.1;
   }
-  .hcb-card-face {
+  button.hcb-card-face {
+    position: relative;
+    pointer-events: auto;
+    text-align: left;
     color: white;
     border-radius: 0.86em;
     padding: 1.55em;
@@ -234,6 +224,47 @@
     flex-direction: column;
     justify-content: flex-end;
     gap: 0.4em;
+  }
+  .hcb-card-face:focus-visible {
+    outline: 3px solid var(--hcb-ink);
+    outline-offset: 4px;
+  }
+  /* Match the frost overlay and desaturation on a frozen Stripe card. */
+  .hcb-card-face::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--hcb-frost) center/cover;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hcb-card-face svg {
+    pointer-events: none;
+    position: absolute;
+    top: 0.9em;
+    left: 1.2em;
+    width: 2em;
+    opacity: 0;
+  }
+  .hcb-card-face[aria-pressed='true'] {
+    filter: grayscale(0.23);
+  }
+  .hcb-card-face[aria-pressed='true']::before {
+    opacity: 0.32;
+  }
+  .hcb-card-face[aria-pressed='true'] svg {
+    opacity: 1;
+  }
+  .hcb-card-face[aria-pressed='true'] small:first-of-type,
+  .hcb-card-face[aria-pressed='false'] small:last-of-type {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hcb-card-face::before,
+    .hcb-card-face svg {
+      transition: opacity 200ms ease;
+    }
   }
   .hcb-plastic img {
     position: absolute;
@@ -321,7 +352,7 @@
     --zoom: 1.23;
     width: 17em;
     height: 12.2em;
-    top: 21.3em;
+    top: 20em;
     left: 4.5%;
   }
   .hcb-robot {
@@ -336,12 +367,17 @@
   }
   .hcb-robotpic {
     right: 4.2%;
-    top: 21.3em;
+    top: 20em;
     width: 17.4em;
     height: 12.2em;
     --angle: -4.5deg;
     --slide: translate(-11%, -9%);
     --zoom: 1.23;
+  }
+  @container hcb-page (696px <= width <= 960px) {
+    .hcb-hero-in {
+      min-height: calc(var(--px) * 39);
+    }
   }
   @container hcb-page (max-width:960px) {
     .hcb-lead {
@@ -363,7 +399,8 @@
   }
   @container hcb-page (max-width:695px) {
     .hcb-objects .hcb-plastic {
-      --slide: translate(39%, -3%);
+      --slide: translate(5%, -3%);
+      z-index: 3;
     }
     .hcb-objects .hcb-photo {
       --angle: 3deg;
@@ -407,7 +444,7 @@
     position: relative;
     align-items: center;
   }
-  .hcb-guide:hover .hcb-guide-cta {
+  .hcb-guide:is(:hover, :focus-visible) .hcb-guide-cta {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
@@ -499,26 +536,15 @@
   /* Hero */
   .hcb-hero {
     background: var(--hcb-blue);
-    padding-bottom: clamp(24px, 3cqw, 46px);
+    padding-bottom: clamp(14px, 1.8cqw, 30px);
   }
   .hcb-hero-in {
     max-width: none;
     overflow: clip;
-    background: linear-gradient(
-      light-dark(#f3f8ff, #1b202b),
-      light-dark(#d5e7ff, #1b2b48) 52%,
-      light-dark(#a1c5ff, #1b376e) calc(100% - 76px),
-      var(--hcb-blue)
-    );
-  }
-  .hcb-objects {
-    max-width: 1540px;
-    left: 50%;
-    margin: 0;
-    transform: translateX(-50%);
+    background: var(--hcb-sky);
   }
   .hcb-heading {
-    padding: clamp(40px, 4.6cqw, 72px) 0 60px;
+    padding: clamp(32px, 3.5cqw, 64px) 0 44px;
   }
   .hcb-heading h1 {
     font-size: min(5.35cqw, 82px);
@@ -527,7 +553,7 @@
   }
   .hcb-heading h1 > span {
     display: block;
-    white-space: nowrap;
+    text-wrap: balance;
   }
   .hcb-heading h1 > span + span {
     margin-top: 0.035em;
@@ -572,7 +598,7 @@
   }
   @container hcb-page (max-width:695px) {
     .hcb-heading {
-      padding: calc(32cqw + 22px) 20px 48px;
+      padding: calc(32cqw + 8px) 20px 32px;
     }
     .hcb-heading h1 {
       font-size: min(9.6cqw, 64px);
@@ -604,7 +630,7 @@
     }
     .hcb-objects {
       height: 32cqw;
-      top: 0;
+      margin-block: 0;
     }
     .hcb-objects .hcb-plastic {
       font-size: 1.58cqw;
@@ -641,6 +667,29 @@
     .hcb-act {
       flex-direction: column;
       gap: 4px;
+    }
+  }
+
+  /* Fit the full introduction on shorter laptop displays. */
+  @media (min-width: 1024px) and (max-height: 800px) {
+    .hcb-hero-in {
+      --px: min(0.88cqw, 12px);
+    }
+    .hcb-heading {
+      padding-block: 26px 36px;
+    }
+    .hcb-heading h1 {
+      font-size: min(4.9cqw, 64px);
+    }
+    .hcb-lead,
+    .hcb-act {
+      margin-top: 16px;
+    }
+    .hcb-hero {
+      padding-bottom: 16px;
+    }
+    .hcb-proof .hcb-logo-strip {
+      margin-block: 10px;
     }
   }
 
@@ -697,7 +746,7 @@
     overflow-x: auto;
     scrollbar-width: none;
     overflow-y: hidden;
-    margin-block: clamp(20px, 2.3cqw, 34px);
+    margin-block: clamp(10px, 1.25cqw, 24px);
     scroll-behavior: auto;
     mask-image: linear-gradient(
       90deg,
@@ -780,7 +829,7 @@
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    margin-top: clamp(18px, 1.8cqw, 26px);
+    margin-top: clamp(8px, 1.1cqw, 22px);
     gap: 6px 24px;
     color: #fff;
     text-align: center;
@@ -797,7 +846,11 @@
   }
   @container hcb-page (max-width:695px) {
     .hcb-proof h2 {
-      font-size: clamp(24px, 6.4cqw, 30px);
+      font-size: clamp(19px, 5.1cqw, 27px);
+      max-width: calc(100% - 90px);
+    }
+    .hcb-motion {
+      top: 3px;
     }
     .hcb-logos li img {
       width: calc(var(--cap) * 0.72);

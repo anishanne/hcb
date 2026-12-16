@@ -1,0 +1,191 @@
+@font-face {
+  font-family: Zarathustra;
+  src: url('/hcb-home/zarathustra-kerned.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Phantom Sans';
+  src: url('/hcb-home/PhantomSans0.8-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Phantom Sans';
+  src: url('/hcb-home/PhantomSans0.8-Semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Phantom Sans';
+  src: url('/hcb-home/PhantomSans0.8-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --font-phantom: 'Phantom Sans', system-ui, sans-serif;
+  --background: #ffffff;
+  --foreground: #17171d;
+  --surface: #f9fafc;
+  --muted: rgba(23, 23, 29, 0.7);
+  --red-text: #be1e3a;
+  --orange: #ff8c37;
+  --ink: #17171d;
+  --paper: #ffffff;
+  --grid-line: rgba(255, 255, 255, 0.1);
+  --footer-bg: #000000;
+  --hcb-paper: light-dark(#fdfaf5, #1c1e22);
+  --hcb-white: light-dark(#fff, #16181c);
+  --hcb-ink: light-dark(#1a202a, #fffaf4);
+  --hcb-text: light-dark(#424957, #d7dce3);
+  --hcb-muted: light-dark(#565e69, #c2c7cf);
+  --hcb-line: light-dark(#dcdad5, #3c4047);
+  --hcb-red: light-dark(#d82e42, #ff7276);
+  --hcb-link: light-dark(#bd2033, #ff867f);
+  --hcb-hero-copy: light-dark(#2d405f, #e0ebff);
+  --hcb-blue: light-dark(#235cca, #19499f);
+  --hcb-sky: linear-gradient(
+    light-dark(#f3f8ff, #1b202b),
+    light-dark(#d5e7ff, #1b2b48) 52%,
+    light-dark(#a1c5ff, #1b376e) calc(100% - 76px),
+    var(--hcb-blue)
+  );
+  --hcb-nav-height: 56px;
+  --font-zarathustra: Zarathustra, Georgia, serif;
+  --font-serif: var(--font-phantom);
+  --display-face: var(--font-zarathustra);
+  --display-weight: 400;
+  color-scheme: light;
+}
+
+html[data-dark='true'] {
+  --background: #17171d;
+  --foreground: #fff6eb;
+  --surface: #1f1f27;
+  --muted: rgba(255, 246, 235, 0.7);
+  --red-text: #ff5c72;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+html body.marketing {
+  --hcb-button-hover: color-mix(in srgb, var(--red-text) 60%, var(--foreground));
+  display: block;
+  line-height: normal;
+  margin: 0;
+  background: var(--hcb-paper);
+  color: var(--foreground);
+  font-family: var(--font-phantom);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* Smooth anchor scroll offset for sticky HCB sub-nav */
+#apply,
+#funder-ready,
+#how-it-works,
+#organizations,
+#fees,
+#comparison,
+#questions,
+#who-can-apply {
+  scroll-margin-top: calc(var(--hcb-nav-height) + 16px);
+}
+@media (max-width: 1023px) {
+  :root {
+    --hcb-nav-height: 88px;
+  }
+}
+
+/* Skip to main link */
+.skip-to-content {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  z-index: 10000;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 999px;
+  padding: 10px 16px;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+  transform: translateY(-140%);
+  transition: transform 0.2s ease;
+}
+.skip-to-content:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+:where(a, button, summary, input):focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+/* The home CTAs and guide forms use the same pill button. */
+#hcb-home a.hcb-btn,
+.mk-ais :is(.ais-button, .marketing-form__submit) {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: 999px;
+  font: 600 20px/1 var(--font-phantom);
+  text-align: center;
+  min-height: 52px;
+  padding: 10px 32px;
+  justify-content: center;
+  gap: 6px;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+
+  &:hover {
+    color: var(--background);
+    background: var(--hcb-button-hover);
+  }
+}
+
+@media (max-width: 960px) {
+  .mk-ais :is(.ais-button, .marketing-form__submit) {
+    font-size: 17px;
+    min-height: 48px;
+    padding-inline: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hcb-sub-signin svg,
+  #hcb-home a svg:has(use[href='#hcb-rt']) {
+    transition: transform 0.2s ease;
+  }
+  .hcb-sub-signin:is(:hover, :focus-visible) svg,
+  #hcb-home a:is(:hover, :focus-visible) svg:has(use[href='#hcb-rt']) {
+    transform: translateX(4px);
+  }
+}

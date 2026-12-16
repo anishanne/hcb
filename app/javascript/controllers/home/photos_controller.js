@@ -1,6 +1,11 @@
 import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
+  toggleFreeze({ currentTarget: card }) {
+    const frozen = card.getAttribute('aria-pressed') === 'true'
+    card.setAttribute('aria-pressed', String(!frozen))
+  }
+
   peek(event) {
     const photo = event.target.closest('.hcb-objects > div')
     if (!photo || matchMedia('(prefers-reduced-motion: reduce)').matches) return

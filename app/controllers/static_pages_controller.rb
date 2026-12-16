@@ -6,10 +6,10 @@ class StaticPagesController < ApplicationController
   include LoginForm
 
   skip_after_action :verify_authorized # do not force pundit
-  skip_before_action :signed_in_user, only: [:index, :mobile, :branding, :roles, :security]
-  skip_before_action :redirect_to_onboarding, only: [:mobile, :branding, :roles, :security]
+  skip_before_action :signed_in_user, only: [:index, :home, :mobile, :branding, :roles, :security]
+  skip_before_action :redirect_to_onboarding, only: [:home, :mobile, :branding, :roles, :security]
 
-  after_action only: [:index, :branding, :security] do
+  after_action only: [:index, :home, :branding, :security] do
     # Allow indexing home and branding pages
     response.delete_header("X-Robots-Tag")
   end
@@ -17,10 +17,7 @@ class StaticPagesController < ApplicationController
   def index
     return redirect_to first_index_path if current_user(allow_unverified: true)&.redirect_to_first_dashboard?
 
-    unless signed_in?
-      prepare_login_form
-      return render :home, layout: "home"
-    end
+    return home unless signed_in?
 
     @service = StaticPageService::Index.new(current_user:)
 
@@ -57,6 +54,11 @@ class StaticPagesController < ApplicationController
     @show_event_reorder_tip = current_user.organizer_positions.where.not(sort_index: nil).none?
 
     @hcb_expansion = Rails.cache.read("hcb_acronym_expansions")&.sample || "Hack Club Buckaroos"
+  end
+
+  def home
+    prepare_login_form unless signed_in?
+    render :home, layout: "marketing", locals: { home: true }
   end
 
   def admin_tools

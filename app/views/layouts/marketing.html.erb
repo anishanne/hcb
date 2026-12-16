@@ -1,14 +1,23 @@
+<% home = local_assigns.fetch(:home, false) %>
+<% turbo_page_requires_reload %>
 <!DOCTYPE html>
-<%# Marketing pages opt out of the app theme. The guides handle system colors in its own CSS. %>
-<html lang="en" data-dark="false">
+<html lang="en" data-dark="<%= @is_dark %>" data-scroll-behavior="smooth">
   <head>
-    <%= render "layouts/head", force_light: true %>
+    <%# The guides also use app components for the interactive example ledger. %>
+    <%= render "layouts/head", bare: home, title_suffix: home ? "HCB – Fiscal sponsorship by Hack Club" : "HCB" %>
+    <%= javascript_include_tag "dark", "data-turbo-track": "reload" if home %>
+    <%= stylesheet_link_tag "marketing", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "home", "data-turbo-track": "reload" if home %>
   </head>
-  <body class="marketing">
-    <%= render "marketing/nav" %>
-    <main class="marketing__main">
+  <body class="marketing" data-turbo="false" data-controller="<%= "home--login" unless signed_in? %>">
+    <a class="skip-to-content" href="#main">Skip to main content</a>
+    <%= render "marketing/icons" %>
+    <%= render "marketing/nav", home: %>
+    <%= render "application/flash" if home %>
+    <main id="main" tabindex="-1">
       <%= yield %>
     </main>
+    <%= render "marketing/login" unless signed_in? %>
     <%= render "marketing/footer" %>
   </body>
 </html>

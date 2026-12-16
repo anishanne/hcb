@@ -19,7 +19,6 @@
   <meta name="twitter:description" content="<%= description %>">
   <meta name="twitter:image" content="<%= share_image %>">
 
-  <link rel="preload" as="font" type="font/woff2" href="/fonts/inter/latin.woff2" crossorigin>
   <link rel="preconnect" href="https://cdn.hackclub.com">
 
   <script type="application/ld+json"> <%# erb_lint:disable AllowedScriptType %>
@@ -41,7 +40,6 @@
   </script>
 <% end %>
 
-<%= render "marketing/guide_header", audience: "funders" %>
 <% logos = funder_logos %>
 
 <div class="mk-ais funder-guide">

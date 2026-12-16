@@ -1,8 +1,0 @@
-<%# locals: (css_class: nil) %>
-
-<%# Keep a working link to the full sign-in page if JavaScript is unavailable. %>
-<%= link_to "Sign in",
-      auth_users_path(return_to: @login.return_to, purpose: @login.purpose, referral: @login.referral_link&.slug, email: @prefill_email),
-      class: css_class,
-      aria: ({ haspopup: "dialog", controls: "home-login" } unless @signup),
-      data: ({ action: "home--login#open" } unless @signup) %>

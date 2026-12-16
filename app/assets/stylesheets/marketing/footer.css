@@ -1,5 +1,6 @@
 /* Hack Club footer */
 .site-footer {
+  line-height: normal;
   background:
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
     linear-gradient(var(--grid-line) 1px, transparent 1px), var(--footer-bg);
@@ -40,7 +41,7 @@ html[data-dark='true'] .site-footer-illustration--dark {
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: flex-start;
-  gap: 48px 64px;
+  gap: 40px;
   position: relative;
   z-index: 3;
 }
@@ -94,8 +95,13 @@ html[data-dark='true'] .site-footer-illustration--dark {
 }
 .site-footer-cols {
   display: flex;
-  gap: 48px;
+  gap: 32px;
   flex-wrap: wrap;
+}
+.site-footer-cols .site-footer-tagline {
+  max-width: 18ch;
+  font-size: 16px;
+  margin-bottom: 14px;
 }
 .site-footer-col-title {
   font-weight: 700;
@@ -121,7 +127,7 @@ html[data-dark='true'] .site-footer-illustration--dark {
   transition: opacity 0.15s;
   display: inline-block;
 }
-.footer-link.is-active {
+.footer-link[aria-current='page'] {
   opacity: 1;
   font-weight: 700;
 }
@@ -155,9 +161,10 @@ html[data-dark='true'] .site-footer-illustration--dark {
 .footer-social-link:hover,
 .footer-social-link:focus-visible {
   opacity: 1;
+  color: var(--paper);
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1199px) {
   .site-footer-top {
     flex-direction: column;
   }
@@ -170,4 +177,9 @@ html[data-dark='true'] .site-footer-illustration--dark {
     width: min(320px, 72vw);
     transform: translateY(-40%);
   }
+}
+
+/* The home closing section already makes room for the illustration. */
+#main:not(:has(#hcb-home)) {
+  padding-bottom: clamp(130px, 16vw, 225px);
 }

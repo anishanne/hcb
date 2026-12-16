@@ -1,24 +1,19 @@
-/* Sticky home navigation */
+/* Sticky marketing navigation */
 .hcb-subnav {
   position: sticky;
   top: 0;
   z-index: 950;
-  background: color-mix(in srgb, var(--page-paper) 88%, transparent);
+  background: color-mix(in srgb, var(--hcb-paper) 88%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid var(--page-line);
-  border-bottom: 1px solid var(--page-line);
-}
-@media (max-width: 1023px) {
-  .hcb-subnav {
-    top: 0;
-  }
+  border-top: 1px solid var(--hcb-line);
+  border-bottom: 1px solid var(--hcb-line);
 }
 .hcb-subnav-in {
   max-width: 1540px;
   margin: 0 auto;
   padding: 0 clamp(16px, 4vw, 55px);
-  height: 54px;
+  height: calc(var(--hcb-nav-height) - 2px);
   display: grid;
   grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
@@ -44,12 +39,14 @@
   letter-spacing: -0.02em;
   line-height: 1;
 }
-.hcb-sub-links {
+.hcb-sub-links,
+.hcb-sub-sections {
   display: flex;
   align-items: center;
   gap: clamp(14px, 2.2vw, 32px);
 }
 .hcb-sub-links a {
+  position: relative;
   font-size: 15px;
   font-weight: 700;
   color: var(--foreground);
@@ -69,29 +66,26 @@
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
 }
-.hcb-sub-links a[href^='#'] {
-  position: relative;
-}
-.hcb-sub-links a[href^='#']::after {
+.hcb-sub-links a::after {
   content: '';
   position: absolute;
   inset: auto 0 -5px;
   height: 2px;
   border-radius: 2px;
-  background: light-dark(#d82e42, #ff8192);
+  background: var(--hcb-red);
   opacity: 0;
   transform: scaleX(0.6);
 }
-.hcb-sub-links a[aria-current='location'] {
+.hcb-sub-links a[aria-current] {
   opacity: 1;
   text-decoration: none;
 }
-.hcb-sub-links a[aria-current='location']::after {
+.hcb-sub-links a[aria-current]::after {
   opacity: 1;
   transform: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hcb-sub-links a[href^='#']::after {
+  .hcb-sub-links a::after {
     transition:
       opacity 150ms ease,
       transform 180ms ease;
@@ -108,131 +102,128 @@
   gap: 10px;
   justify-self: end;
 }
-.hcb-sub-signin {
+.hcb-subnav a:focus-visible {
+  outline: 3px solid var(--hcb-link);
+  outline-offset: 2px;
+}
+.hcb-sub-end a {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 16px;
+  min-height: 40px;
   line-height: 1;
   font-weight: 700;
-  color: var(--foreground);
   text-decoration: none;
-  padding: 9px 14px;
-  border-radius: 999px;
-  border: 1.3px solid color-mix(in srgb, var(--foreground) 50%, transparent);
   white-space: nowrap;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease;
 }
-.hcb-subnav a:focus-visible {
-  outline-color: var(--red-text);
-}
-.hcb-sub-signin:hover {
+.hcb-sub-signin {
+  padding-inline: 20px;
+  gap: 8px;
+  font-size: 17px;
+  color: var(--hcb-paper);
   background: var(--foreground);
-  color: var(--page-paper);
-  border-color: transparent;
+  border-radius: 999px;
+}
+.hcb-sub-signin:is(:hover, :focus-visible) {
+  background: var(--hcb-button-hover);
+  color: var(--hcb-paper);
 }
 .hcb-sub-apply {
-  display: inline-flex;
-  align-items: center;
   font-size: 16px;
-  line-height: 1;
-  font-weight: 700;
-  color: var(--page-paper);
-  background: var(--foreground);
-  text-decoration: none;
-  padding: 10px 16px;
-  border-radius: 999px;
-  white-space: nowrap;
-  transition: background-color 150ms ease;
-}
-.hcb-sub-apply:hover {
-  background: var(--red-text, #d82e42);
-}
-.hcb-sub-guide {
-  display: none;
-  font-size: 14px;
-  font-weight: 700;
+  padding-inline: 9px;
   color: var(--foreground);
-  text-decoration: none;
-  white-space: nowrap;
+}
+.hcb-sub-end .hcb-sub-apply:hover {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 @media (max-width: 1023px) {
   .hcb-subnav {
-    background: var(--page-paper);
+    background: var(--hcb-paper);
   }
   .hcb-subnav-in {
     padding-inline: 20px;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto 1fr auto auto;
     grid-template-rows: 48px 38px;
-    height: auto;
-    gap: 0 8px;
+    gap: 0 clamp(6px, 2vw, 16px);
   }
   .hcb-sub-links {
+    display: contents;
+  }
+  .hcb-sub-sections {
     grid-column: 1/-1;
     grid-row: 2;
-    gap: clamp(6px, 2vw, 14px);
+    gap: 6px;
     justify-content: space-between;
   }
-  .hcb-subnav .hcb-sub-links a:not([href^='#']) {
-    display: none;
-  }
-  .hcb-sub-links a[href^='#'] {
+  .hcb-sub-links a {
     justify-content: center;
-    text-align: center;
     height: 38px;
-    font-size: clamp(12px, 3.7vw, 15px);
-    white-space: normal;
+    font-size: clamp(12px, 3.6vw, 15px);
     line-height: 1.1;
   }
-  .hcb-sub-links a[href^='#']::after {
+  .hcb-sub-links > a {
+    justify-self: end;
+  }
+  .hcb-sub-links a::after {
     bottom: 2px;
   }
-  .hcb-sub-guide {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    margin-right: 4px;
+  .hcb-sub-signin {
+    font-size: 16px;
+    padding-inline: 16px;
+    gap: 5px;
   }
-
-  .hcb-sub-guide:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+  .hcb-sub-apply {
+    font-size: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .hcb-sub-links > a span {
+    display: none;
+  }
+  .hcb-sub-links > a:first-of-type {
+    text-transform: capitalize;
+  }
+}
+@media (max-width: 430px) {
+  .hcb-subnav-in {
+    padding-inline: 12px;
+    column-gap: 6px;
   }
   .hcb-sub-end {
     gap: 8px;
   }
   .hcb-sub-apply {
-    font-size: 14px;
-    padding: 11px 14px;
+    padding-inline: 4px;
   }
   .hcb-sub-signin {
-    font-size: 14px;
-    padding: 10px 12px;
+    padding-inline: 13px;
   }
 }
 @media (max-width: 389px) {
-  .hcb-subnav-in {
-    padding-inline: 12px;
+  .hcb-sub-brand {
+    gap: 4px;
+  }
+  .hcb-sub-links > a {
+    font-size: 13px;
   }
   .hcb-sub-end {
-    gap: 6px;
+    gap: 7px;
+  }
+  .hcb-sub-signin {
+    padding-inline: clamp(7px, 50vw - 173px, 10px);
+    font-size: 15px;
   }
 }
-/* Keep the actions on one line on narrow phones. */
 @media (max-width: 359px) {
-  .hcb-sub-guide {
+  .hcb-sub-brand img {
     display: none;
   }
-}
-/* Keep both guides visible on wider tablets. */
-@media (min-width: 861px) and (max-width: 1023px) {
-  .hcb-subnav .hcb-sub-links a:not([href^='#']) {
-    display: inline-flex;
+  .hcb-sub-apply {
+    padding-inline: 0;
   }
-  .hcb-sub-guide {
-    display: none;
+  .hcb-sub-signin {
+    padding-inline: 7px;
+    gap: 2px;
   }
 }
