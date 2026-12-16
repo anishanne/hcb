@@ -19,7 +19,7 @@
           <th scope="col">Getting started</th>
           <th scope="col">
             <span class="hcb-compare-brand">
-              <img src="<%= image_path "home/hcb.svg" %>" alt="">
+              <img src="/brand/hcb-icon-icon-original.svg" alt="">
               HCB
             </span>
           </th>
@@ -54,20 +54,11 @@
           <th scope="row">Fees or overhead</th>
           <td>7% flat</td>
           <td aria-describedby="hc-compare-note">
-            <span class="hcb-tip-wrap">
-              <button
-                type="button"
-                class="hcb-tip"
-                aria-expanded="false"
-                aria-describedby="tip-comparison-sponsor">
-                8 – 15%
-              </button>
-              <span class="hcb-tip-pop" id="tip-comparison-sponsor" role="tooltip">
-                <strong>How we estimate fiscal sponsor fees</strong>
-                We use the ranges from Social Impact Commons (8 – 12%) and Northeastern Law (10 – 15%). Some
-                fiscal sponsors charge a minimum annual fee even if you raise nothing.
-              </span>
-            </span>
+            <%= render "static_pages/home/fee_tip", label: "8 – 15%", id: "tip-comparison-sponsor" do %>
+              <strong>How we estimate fiscal sponsor fees</strong>
+              We use the ranges from Social Impact Commons (8 – 12%) and Northeastern Law (10 – 15%). Some
+              fiscal sponsors charge a minimum annual fee even if you raise nothing.
+            <% end %>
             est.
             <small>Minimum may apply</small>
           </td>

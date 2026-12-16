@@ -28,9 +28,15 @@ RSpec.describe "Static pages", type: :request do
       assert_select ".hcb-guide-cta use[href='#hcb-rt']"
       assert_select "a[href=?]", auth_users_path(signup: true), count: 0
       assert_select "dialog#home-login[data-show-on-load=false] form[action=?] input[type=email][required]", logins_path
-      assert_select "a[aria-controls=home-login]", count: 3
+      assert_select "a[aria-controls=home-login]", count: 1
       assert_select "input[name=remember_me]"
-      expect(response.body).to include("HCB Visa® Commercial cards are powered by Stripe and issued by Celtic Bank.")
+      assert_select "#hc-proof-title", text: "These funders work with HCB."
+      assert_select "body > footer" do
+        assert_select "a[href=?]", docs_api_index_path, text: "API docs"
+        assert_select "p", text: /HCB Visa® Commercial cards are powered by Stripe and issued by Celtic Bank\./
+        assert_select "p", text: /Column N\.A\., Member FDIC/
+        assert_select "p", text: /The Hack Foundation.*501\(c\)\(3\).*81-2908499/
+      end
     end
 
     it "presents the funder and AI safety guides as internal pages" do
@@ -39,7 +45,6 @@ RSpec.describe "Static pages", type: :request do
       [funders_path, ai_safety_path].each do |path|
         assert_select ".hcb-sub-links a[href=?]", path
         assert_select "main a[href=?] use[href='#hcb-rt']", path
-        assert_select "footer a[href=?]", path
         assert_select "a[href=?][target]", path, count: 0
         assert_select "a[href=?][rel]", path, count: 0
         assert_select "a[href=?] use[href='#hcb-er']", path, count: 0

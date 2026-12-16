@@ -59,15 +59,15 @@ RSpec.describe "Funders landing page", type: :request do
       expect(response.body).to include("budget, and your timeline")
     end
 
-    it "links to related guides from the shared header and footer" do
+    it "links to AI safety from the header and includes the HCB disclosures" do
       get funders_path
 
       page = Nokogiri::HTML(response.body)
       assert_select ".hcb-subnav a[aria-current=page][href=?]", funders_path
       expect(page.css("main a[href*='/for/ai-safety']")).to be_empty
-      expect(page.css(".site-footer a").map { |link| link["href"] }).to include(ai_safety_path, ai_safety_grantmakers_path)
-      current = page.css(".site-footer a[aria-current=page]")
-      expect(current.map { |a| a.text.squish }).to eq(["For funders"])
+      assert_select ".hcb-subnav a[href=?]", ai_safety_path
+      assert_select "body > footer", text: /Column N\.A\., Member FDIC/
+      assert_select "body > footer", text: /81-2908499/
     end
 
     # A long message plus a bad email used to overflow the 4 KB session cookie and 500.

@@ -50,7 +50,7 @@
   <%= f.hidden_field :source, value: grantmaker ? "grantmakers" : "research" %>
   <%= f.hidden_field :ref, value: prefill["ref"].presence || @ref %>
 
-  <button type="submit" class="marketing-form__submit">Send message</button>
+  <button type="submit" class="marketing-form__submit btn bg-primary">Send message</button>
 
   <p class="marketing-form__hint">Have a grant letter? Reply to our confirmation email with it attached.</p>
 <% end %>

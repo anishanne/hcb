@@ -46,14 +46,14 @@
   <header class="ais-hero">
     <div class="ais-wrap ais-grid">
       <div class="mk-ais__head">
-        <h1>Fund one project or an entire program.</h1>
+        <h1 class="text-3xl md:text-4xl lg:text-5xl">Fund one project or an entire program.</h1>
         <p>Choose the teams you want to support. HCB handles the paperwork, distributes your grants, and shows you how teams spend the money.</p>
-        <a href="#talk-to-us" class="ais-button">Discuss your grants</a>
+        <a href="#talk-to-us" class="ais-button btn bg-primary">Discuss your grants</a>
         <p class="ais-crosslink">Looking to receive funding? <a href="https://hackclub.com/fiscal-sponsorship">Explore fiscal sponsorship <span aria-hidden="true">→</span></a></p>
         <p class="mk-ais__reply">
-          <span aria-hidden="true">
+          <span class="avatar-row avatar-row--no-transform" aria-hidden="true">
             <% funder_team.each do |member| %>
-              <img src="<%= member[:avatar] %>" alt="" width="32" height="32" decoding="async">
+              <img class="rounded-full object-cover" src="<%= member[:avatar] %>" alt="" width="32" height="32" decoding="async">
             <% end %>
           </span>
           <span><strong>Melanie, Paul, or Gary</strong> will reply within one business day.</span>

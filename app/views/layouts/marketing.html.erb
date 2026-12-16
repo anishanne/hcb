@@ -3,14 +3,12 @@
 <!DOCTYPE html>
 <html lang="en" data-dark="<%= @is_dark %>" data-scroll-behavior="smooth">
   <head>
-    <%# The guides also use app components for the interactive example ledger. %>
-    <%= render "layouts/head", bare: home, title_suffix: home ? "HCB – Fiscal sponsorship by Hack Club" : "HCB" %>
-    <%= javascript_include_tag "dark", "data-turbo-track": "reload" if home %>
+    <%= render "layouts/head", title_suffix: home ? "HCB – Fiscal sponsorship by Hack Club" : "HCB" %>
     <%= stylesheet_link_tag "marketing", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "home", "data-turbo-track": "reload" if home %>
   </head>
   <body class="marketing" data-turbo="false" data-controller="<%= "home--login" unless signed_in? %>">
-    <a class="skip-to-content" href="#main">Skip to main content</a>
+    <a class="skip-to-main" href="#main">Skip to main content</a>
     <%= render "marketing/icons" %>
     <%= render "marketing/nav", home: %>
     <%= render "application/flash" if home %>
@@ -18,6 +16,7 @@
       <%= yield %>
     </main>
     <%= render "marketing/login" unless signed_in? %>
-    <%= render "marketing/footer" %>
+    <%= render "application/footer", help_message: false, marketing: true %>
+    <div id="tooltip-container"></div>
   </body>
 </html>

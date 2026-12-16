@@ -73,27 +73,27 @@
   </script>
 <% end %>
 
-<div class="mk-ais"<% if grantmaker %> data-controller="diligence-modal" data-diligence-modal-open-value="<%= flash[:ai_safety_modal_error].present? %>"<% end %>>
+<div class="mk-ais">
   <header class="ais-hero">
     <div class="ais-wrap ais-grid">
       <div class="mk-ais__head">
         <% if grantmaker %>
-          <h1>Fund AI safety research through a 501(c)(3).</h1>
+          <h1 class="text-3xl md:text-4xl lg:text-5xl">Fund AI safety research through a 501(c)(3).</h1>
           <p>The Hack Foundation reviews each project, signs the grant agreement, and gives you a live view of spending.</p>
-          <a class="ais-button plausible-event-name=AIS+Diligence+CTA" href="<%= packet_path %>" data-action="click->diligence-modal#open" data-diligence-modal-target="trigger">Request due-diligence packet</a>
+          <a class="ais-button btn bg-primary plausible-event-name=AIS+Diligence+CTA" href="<%= packet_path %>" data-modal="diligence-modal" aria-haspopup="dialog">Request due-diligence packet</a>
           <p class="ais-crosslink">Receiving a grant? <a href="<%= team_path %>">For research teams <span aria-hidden="true">→</span></a></p>
         <% else %>
-          <h1>Accept research grants without forming a nonprofit.</h1>
+          <h1 class="text-3xl md:text-4xl lg:text-5xl">Accept research grants without forming a nonprofit.</h1>
           <p>HCB helps AI safety researchers and teams accept funding, run payroll, and pay for compute.
             <span class="mk-ais__qualifier">For committed grants or grants in final diligence.</span>
           </p>
-          <a href="#talk-to-us" class="ais-button plausible-event-name=AIS+Hero+CTA">Discuss your grant</a>
+          <a href="#talk-to-us" class="ais-button btn bg-primary plausible-event-name=AIS+Hero+CTA">Discuss your grant</a>
           <p class="ais-crosslink" id="grantmakers">Funding AI safety research? <a class="plausible-event-name=AIS+Grantmakers+CTA" href="<%= grantmaker_path %>">For grantmakers <span aria-hidden="true">→</span></a></p>
         <% end %>
         <p class="mk-ais__reply">
-          <span aria-hidden="true">
+          <span class="avatar-row avatar-row--no-transform" aria-hidden="true">
             <% funder_team.each do |member| %>
-              <img src="<%= member[:avatar] %>" alt="" width="32" height="32" decoding="async">
+              <img class="rounded-full object-cover" src="<%= member[:avatar] %>" alt="" width="32" height="32" decoding="async">
             <% end %>
           </span>
           <span><a href="mailto:aisafety@hackclub.com" class="plausible-event-name=AIS+Hero+Email">aisafety@hackclub.com</a><br>Melanie, Paul, or Gary will reply within one business day.</span>
@@ -114,7 +114,7 @@
                         <span><%= document %></span>
                       </a>
                     <% else %>
-                      <a href="<%= packet_path %>" data-action="click->diligence-modal#open" data-diligence-modal-target="trigger" aria-label="Request due-diligence packet (includes <%= document %>)">
+                      <a href="<%= packet_path %>" data-modal="diligence-modal" aria-haspopup="dialog" aria-label="Request due-diligence packet (includes <%= document %>)">
                         <%= inline_icon "docs", size: 24 %>
                         <span><%= document %></span>
                       </a>

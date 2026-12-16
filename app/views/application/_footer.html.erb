@@ -4,6 +4,11 @@
   </p>
   <p class="text-xs text-center">
     HCB Visa® Commercial cards are powered by Stripe and issued by Celtic Bank.
+    <% if local_assigns[:marketing] %>
+      Banking services provided by Column N.A., Member FDIC.
+      <br>
+      HCB is a program of The Hack Foundation (d.b.a. Hack Club), a 501(c)(3) nonprofit (EIN: 81-2908499).
+    <% end %>
   </p>
 
   <% if !Rails.env.production? || auditor_signed_in? %>

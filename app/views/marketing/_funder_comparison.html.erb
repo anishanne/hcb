@@ -26,7 +26,7 @@
     <table class="mk-table">
       <thead>
         <tr>
-          <th scope="col"><span class="mk-vh">Capability</span></th>
+          <th scope="col"><span class="sr-only">Capability</span></th>
           <th scope="col" class="mk-table__hcb">HCB</th>
           <th scope="col">Private foundation</th>
           <th scope="col">Donor-advised fund</th>
@@ -60,7 +60,7 @@
                     <p class="mk-compare-detail__vehicle-name"><%= name %></p>
                     <p class="mk-compare-detail__text"><%= row[:detail][vehicle.to_sym] %></p>
                     <% Array(row[:sources]).select { |source| source[:for] == vehicle }.each do |source| %>
-                      <a class="mk-meta__link" href="<%= source[:url] %>" target="_blank" rel="noopener"><%= source[:text] %><span class="mk-vh"> (opens in a new tab)</span></a>
+                      <a class="mk-meta__link" href="<%= source[:url] %>" target="_blank" rel="noopener"><%= source[:text] %><span class="sr-only"> (opens in a new tab)</span></a>
                     <% end %>
                   </div>
                 <% end %>
@@ -78,7 +78,7 @@
     <table class="mk-table">
       <thead>
         <tr>
-          <th scope="col"><span class="mk-vh">Capability</span></th>
+          <th scope="col"><span class="sr-only">Capability</span></th>
           <th scope="col" class="mk-table__hcb">HCB</th>
           <th scope="col">Private foundation</th>
           <th scope="col">Donor-advised fund</th>

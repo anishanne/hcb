@@ -55,7 +55,7 @@
 <header class="mk-faq-page__head">
   <div class="ais-wrap">
     <a href="<%= funders_path %>" class="mk-faq__back">For funders</a>
-    <h1>Funder questions, answered</h1>
+    <h1 class="text-3xl md:text-4xl lg:text-5xl">Funder questions, answered</h1>
     <p>Everything funders ask before moving money through HCB, from what you can
       fund and how it compares to a foundation or donor-advised fund, to tax-deductibility,
       control, fees, and transparency. These answers are written for funders and donors; if you
@@ -104,7 +104,7 @@
                   <p class="mk-meta">
                     <span class="mk-meta__label">Sources</span>
                     <% faq[:sources].each do |source| %>
-                      <a class="mk-meta__link" href="<%= source[:url] %>" target="_blank" rel="noopener"><%= source[:text] %><span class="mk-vh"> (opens in a new tab)</span></a>
+                      <a class="mk-meta__link" href="<%= source[:url] %>" target="_blank" rel="noopener"><%= source[:text] %><span class="sr-only"> (opens in a new tab)</span></a>
                     <% end %>
                   </p>
                 <% end %>
@@ -128,15 +128,15 @@
       <p class="mk-compare-disclaimer">This page is general information, not tax or legal advice;
         confirm specifics with your own advisor.</p>
 
-      <div class="mk-compare-note mk-compare-note--team">
-        <div class="mk-avatar-stack" aria-hidden="true">
+      <div class="card flex flex-col sm:flex-row sm:items-center gap-4 mt-7">
+        <div class="avatar-row avatar-row--no-transform" aria-hidden="true">
           <% funder_team.each do |member| %>
-            <img class="mk-avatar-stack__img" src="<%= member[:avatar] %>" alt="" width="36" height="36" loading="lazy" decoding="async">
+            <img class="rounded-full object-cover" src="<%= member[:avatar] %>" alt="" width="36" height="36" loading="lazy" decoding="async">
           <% end %>
         </div>
         <div>
-          <p class="mk-compare-note__lead">Didn't find your answer?</p>
-          <p class="mk-compare-note__body">Tell us what you're trying to fund and a real person will
+          <p class="font-bold mb-1">Didn't find your answer?</p>
+          <p>Tell us what you're trying to fund and a real person will
             walk you through it. <a href="<%= funders_path(anchor: "talk-to-us") %>">Talk to our team</a>.</p>
         </div>
       </div>
