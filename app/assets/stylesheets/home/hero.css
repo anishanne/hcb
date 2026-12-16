@@ -446,8 +446,8 @@
   }
 }
 #hcb-home {
-  /* Light mode uses one continuous sky. Dark mode keeps the blue base
-     and the marketing gradient behind the illustration. */
+  /* Keep the sky continuous across the illustration and funder logos. */
+  --home-night-blue: #203e70;
   .hcb-hero {
     --hcb-link: light-dark(#192d4c, white);
     --home-sky: linear-gradient(
@@ -457,25 +457,32 @@
       #b5d4ff 82%,
       #b0d1ff
     );
+    --home-night-sky: linear-gradient(
+      #1b202b,
+      #1b222f 12%,
+      #1c273b 25%,
+      #1d2e4b 40%,
+      #1e355c 55%,
+      #1f3b69 70%,
+      #203d6e 82%,
+      var(--home-night-blue)
+    );
     background: var(--home-sky);
     padding-bottom: clamp(14px, 1.8cqw, 30px);
   }
   [data-theme='dark'] & .hcb-hero {
-    --home-sky: var(--hcb-blue);
-    --hero-sky: var(--hcb-sky);
+    --home-sky: var(--home-night-sky);
     --logo-filter: brightness(0) invert(1);
   }
   @media (prefers-color-scheme: dark) {
     [data-theme='system'] & .hcb-hero {
-      --home-sky: var(--hcb-blue);
-      --hero-sky: var(--hcb-sky);
+      --home-sky: var(--home-night-sky);
       --logo-filter: brightness(0) invert(1);
     }
   }
   .hcb-hero-in {
     max-width: none;
     overflow: clip;
-    background: var(--hero-sky, transparent);
     --hcb-link: light-dark(#192d4c, #dbe8ff);
     --hcb-muted: var(--hcb-link);
   }

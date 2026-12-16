@@ -650,7 +650,11 @@
     --hcb-link: #fff6eb;
     position: relative;
     isolation: isolate;
-    background: linear-gradient(155deg, var(--hcb-blue), #103985);
+    background: linear-gradient(
+      155deg,
+      light-dark(var(--hcb-blue), var(--home-night-blue)),
+      light-dark(#103985, #192e50)
+    );
     padding-block: var(--hcb-space);
     color: #fff6eb;
     text-align: center;
