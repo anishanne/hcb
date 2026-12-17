@@ -2,7 +2,7 @@
 # Shows every preview environment, whether it is awake (billing for compute) or asleep, what it has
 # cost this month, who signed in to it, and a button to put it to sleep now.
 # Needs RAILWAY_API_TOKEN: a Railway workspace token. Set it sealed, so PR environments don't copy it.
-import html, json, os, re, time, urllib.parse, urllib.request
+import html, json, os, re, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
 API = "https://backboard.railway.com/graphql/v2"
@@ -19,7 +19,9 @@ def gql(query, variables=None):
     req = urllib.request.Request(API, data=json.dumps({"query": query, "variables": variables or {}}).encode(),
                                  headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json",
                                           "User-Agent": "hcb-preview-dashboard"})
-    with urllib.request.urlopen(req, timeout=20) as r: out = json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r: out = json.load(r)
+    except urllib.error.HTTPError as e: out = json.loads(e.read() or b"{}") or {"errors": [{"message": f"HTTP {e.code}"}]}
     if out.get("errors"): raise RuntimeError(f"{out['errors'][0].get('message', 'Railway API error')} ({'.'.join(map(str, out['errors'][0].get('path') or []))})")
     return out["data"]
 
@@ -31,7 +33,7 @@ def cost(rows, key):
 def load():
     if time.time() - _cache["at"] < 15: return _cache["data"]
     month = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    d = gql("""query($p: String!, $e: String!) {
+    d = gql("""query($p: String!) {
       project(id: $p) { environments { edges { node { id name createdAt serviceInstances { edges { node {
         serviceId serviceName domains { serviceDomains { domain } } latestDeployment { id status createdAt meta } } } } } } } }
     }""", {"p": PROJECT})
