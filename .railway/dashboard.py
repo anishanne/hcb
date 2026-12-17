@@ -131,7 +131,7 @@ def render(user):
     for e in d["envs"]:
         title = (f'<a href="https://github.com/{REPO}/pull/{e["pr"]}">#{e["pr"]}</a>' if e["pr"] else "<b>base</b>")
         title += f' <span class="muted">{html.escape(e["branch"])}</span><div class="small muted">{html.escape(e["commit"][:70])}</div>'
-        chips = "".join(chip(n, s) for n, (s, _) in e["services"].items())
+        chips = "".join(chip(n, s) for n, (s, _) in e["services"].items() if s != "NONE")  # never deployed here, e.g. auth in PR previews
         users = ", ".join(html.escape(u) for u in e["users"]) or '<span class="muted">nobody yet</span>'
         actions = f'<a href="https://{html.escape(e["host"])}/">Open</a>' if e["host"] else ""
         if any(s in AWAKE for s, _ in e["services"].values()):
