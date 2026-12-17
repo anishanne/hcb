@@ -2,9 +2,10 @@
 # Shows every preview environment, whether it is awake (billing for compute) or asleep, what it has
 # cost this month, who signed in to it, and a button to put it to sleep now.
 # Needs RAILWAY_API_TOKEN: a Railway workspace token. Set it sealed, so PR environments don't copy it.
-import html, json, os, re, time, urllib.error, urllib.parse, urllib.request
+import html, json, os, re, socket, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 API = "https://backboard.railway.com/graphql/v2"
 TOKEN = os.environ.get("RAILWAY_API_TOKEN", "")
@@ -182,14 +183,61 @@ def sleep_env(env_id):
     _cache["at"] = 0
     return True
 
-def handle(h, path, user):
-    if path == "/__dashboard" and h.command in ("GET", "HEAD"):
-        return h._html(200, page(user, SHELL))
-    if path == "/__dashboard/body" and h.command in ("GET", "HEAD"):
-        return h._html(200, render_body())
-    if path == "/__dashboard/sleep" and h.command == "POST" and TOKEN:
-        form = urllib.parse.parse_qs(h.rfile.read(int(h.headers.get("Content-Length") or 0)).decode())
-        try: sleep_env((form.get("env") or [""])[0])
-        except Exception as e: print("[dashboard] sleep failed:", e, flush=True)
-        return h._redirect("/__dashboard")
-    h._status(404)
+
+class Dashboard(BaseHTTPRequestHandler):
+    """Private base-only listener. Caddy authenticates every dashboard request."""
+    timeout = 30
+
+    def do_GET(self):
+        user = self.headers.get("X-Auth-Request-User")
+        if not user:
+            return self.send_error(403)
+        path = self.path.partition("?")[0]
+        if path == "/__dashboard":
+            body = page(user, SHELL).encode()
+        elif path == "/__dashboard/body":
+            body = render_body().encode()
+        else:
+            return self.send_error(404)
+        self.send_response(200)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    do_HEAD = do_GET
+
+    def do_POST(self):
+        if self.path != "/__dashboard/sleep" or not TOKEN:
+            return self.send_error(404)
+        if not self.headers.get("X-Auth-Request-User") or self.headers.get("Origin") != "https://" + os.environ["PREVIEW_GATE_HOST"]:
+            return self.send_error(403)
+        length = self.headers.get("Content-Length", "")
+        if not re.fullmatch(r"[0-9]{1,4}", length) or self.headers.get_content_type() != "application/x-www-form-urlencoded":
+            return self.send_error(400)
+        form = urllib.parse.parse_qs(self.rfile.read(int(length)).decode(errors="replace"))
+        if len(form.get("env", [])) != 1:
+            return self.send_error(400)
+        try:
+            sleep_env(form["env"][0])
+        except Exception as e:
+            print("[dashboard] sleep failed:", e, flush=True)
+        self.send_response(303)
+        self.send_header("Location", "/__dashboard")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+class DashboardServer(ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+
+
+if __name__ == "__main__":
+    if os.environ.get("RAILWAY_ENVIRONMENT_NAME") != "preview-base":
+        raise SystemExit("The dashboard only runs on preview-base")
+    DashboardServer(("::", 4041), Dashboard).serve_forever()

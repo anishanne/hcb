@@ -9,22 +9,36 @@ The workspace default can put it far from the app and add a cross-region round t
 
 ## Who can get in
 
-Sign-in is not in this repo. Each environment has two stock services, configured only through Railway variables, so a
-pull request cannot change or remove them. `gate` is the only service with a public address; `oauth` and `app` are
-reachable only over Railway's private network.
+Each environment has a public Caddy gate and a private OAuth2 Proxy. Both run stock images configured in
+Railway. The gate uses a reviewed copy of [Caddyfile](Caddyfile) stored in its `CADDYFILE` variable.
+It never reads a pull request's checkout. Only the gate and the shared GitHub callback relay have public addresses.
+
+```text
+Browser → Railway HTTPS → gate (Caddy)
+                          ├─ /oauth2/* and session checks → oauth → GitHub
+                          ├─ signed-in pages and assets → app:8080 (Puma → HCB)
+                          └─ signed-in /__dashboard/* → app:4041 (Python, base only)
+
+GitHub → browser → auth (shared callback relay) → browser → originating gate → oauth
+HCB → private Postgres and Redis in the same environment
+```
 
 | Service | Source | Public address | Job |
 | --- | --- | --- | --- |
 | `gate` | `caddy:2.11.9-alpine` (Caddyfile in `CADDYFILE`) | `gate-<env>.up.railway.app` (base: `hcb-preview-main`) | Asks `oauth` who is signed in, then forwards to `app` |
 | `oauth` | `quay.io/oauth2-proxy/oauth2-proxy:v7.15.6` | none | GitHub sign-in and the username check |
 | `auth` | `caddy:2.11.9-alpine` (Caddyfile in `CADDYFILE`) | `hcb-preview-base.up.railway.app` | Relays GitHub's callback to the right gate |
-| `app` | this repo, `.railway/Dockerfile` | none | Dev-mode HCB |
+| `app` | this repo, `.railway/Dockerfile` | none | Dev-mode HCB and, on the base only, the dashboard |
 
-`gate` sends `/oauth2/*` to `oauth`, and checks every other request with `oauth`'s `/oauth2/auth` (Caddy
-`forward_auth`) before forwarding it to `app` with the signed-in username in `X-Auth-Request-User`. Not signed in means
-a redirect to `/oauth2/start`. `oauth` and `app` sleep with everything else; Caddy retries a sleeping upstream
-for a few seconds, then answers with a "waking up" page that reloads itself until the preview is ready, so nobody waits
-on a blank tab.
+`gate` sends `/oauth2/*` to `oauth`. For everything else it asks `/oauth2/auth` whether the browser has a
+valid session. Unsigned requests redirect to `/oauth2/start` with the original path and query. Signed-in
+requests go directly to Puma after Caddy removes the gate cookies and identity headers. Caddy blocks the
+development web console. Rails accepts the public gate host, generates HTTPS URLs, sets secure cookies and
+checks the original browser origin. The preview boot hook also removes the web console middleware.
+
+Only the base dashboard receives the verified GitHub username. It runs in the same container as Puma on
+its own private port. Set `RAILWAY_API_TOKEN` as a sealed variable on the base app only. The entry script
+unsets it before starting Rails or database preparation. PR previews run no Python server.
 
 `oauth` settings (Railway variables):
 
@@ -63,17 +77,33 @@ Previews use its known-bot list (version 1) to avoid compiling device and OS pat
 The visitor cookies and exclusion rule stay in place. Removing the exclusion restores Ahoy's default check.
 If the rule ever starts allowing some visits, revisit this setting so those visits use production's classification.
 
-On each start, `run.sh` launches the private proxy and Rails while warming the disk cache in batches.
+On each start, `run.sh` launches Rails while warming the disk cache in batches.
 `server.rb` runs `prepare-db.sh` while Ruby loads gems. The script waits for Postgres and checks migration versions
 in one connection. It runs `db:prepare` on a new database or `db:migrate` if the image contains a pending migration.
 Only for the initial `db:prepare`, `schema.rb` wraps the existing `db/schema.rb` in one PostgreSQL transaction.
 Pending migrations and seeds keep their usual transaction boundaries. As in production, migrations do not rewrite
 the schema file. Rails waits for database setup before running initializers. A failed database job fails startup.
 
-`proxy.py` shows a starting page while Puma boots. It requests `/users/auth` locally and marks `/__preview_ready`
-ready after an HTTP 200. The gate can reuse its connection for readiness polls, pages and assets. The proxy also
-blocks the web console, rewrites Rails' `localhost:5000` links and strips the gate's cookie. On the base preview it
-serves `/__dashboard` via `dashboard.py`, which needs a sealed `RAILWAY_API_TOKEN` on the base app service.
+Before Puma listens, `server.rb` warms the real login page through Rack. If an upstream takes longer than
+one second to connect, Caddy can show a single loading page on GET requests. For app pages the browser
+asks the gate for `/__preview_ready`. Caddy retries the connection for up to eight seconds, requests
+`/users/auth` without cookies and returns 204 only on HTTP 200. The browser reloads the original URL.
+OAuth and dashboard pages retry their own URLs. The loading page never replays a POST. HTTP errors
+returned by HCB itself remain visible.
+
+## Updating the gate
+
+Keep `app` and `oauth` private. Use `APP_UPSTREAM=app.railway.internal:8080` and
+`OAUTH_UPSTREAM=oauth.railway.internal:4180` on the gate. The dashboard defaults to
+`app.railway.internal:4041`. The gate start command writes `CADDYFILE` to `/etc/caddy/Caddyfile` and
+launches Caddy with that file. Review and install changes to that variable separately on `preview-base`.
+Editing this repository alone only rebuilds the app. New PR environments inherit the base settings.
+Existing previews keep their settings.
+
+When migrating from the old Python proxy, install the gate's cookie and header filtering before rolling
+out the direct Puma listener. Keep the old dashboard port as a temporary fallback until the new listener
+is available, then remove it. To roll back, restore the previous app with filtering still in place before
+restoring the previous gate configuration.
 
 ## Measuring a wake
 
@@ -88,4 +118,6 @@ loading. Schema wait counts only the time left after that work overlaps.
 Rails initialization and `warm-up HTTP 200` are cumulative times. GC time is included. A new database also pays
 for the initial schema and seeds. Compare several wakes in the same regions, and record which dependencies slept.
 
-Run the startup checks with `bash .railway/test_prepare_db.sh` and `python3 -I .railway/test_proxy.py`.
+Run `bash .railway/test_prepare_db.sh` for database startup decisions. Run `bash .railway/test_gate.sh`
+with Docker for an offline check of the actual Caddy configuration, cookie filtering, cold starts and
+dashboard access. The test uses a fake OAuth responder and app and needs no Railway or GitHub credentials.
