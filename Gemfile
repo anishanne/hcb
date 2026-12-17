@@ -83,7 +83,7 @@ gem "monetize", "~> 2.0.0"
 gem "business_time"
 
 
-gem "poppler" # PDF parsing
+gem "poppler", require: false # Loaded by Receipt#pdf_text on the first PDF
 
 gem "write_xlsx" # Export Excel files
 gem "rubyzip", "< 3.0", ">= 2.3.0" # Force `write_xlsx` to use an older version of `rubyzip`. See https://github.com/cxn03651/write_xlsx/issues/127
