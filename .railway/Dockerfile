@@ -1,4 +1,4 @@
-# Railway preview image: Caddy connects directly to private Puma. Python runs the base dashboard.
+# Railway preview image: dev-mode HCB behind the private proxy and the external sign-in gate.
 FROM ruby:4.0.10
 RUN apt-get update -qq && apt-get install -y --no-install-recommends \
       postgresql-client poppler-utils libvips python3 strace \
