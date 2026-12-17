@@ -5,9 +5,17 @@ cd /app
 INNER=5000
 export TEST_URL_HOST="localhost:$INNER"
 rm -f tmp/pids/server.pid
+# Read the files a boot opens (listed at build, see Dockerfile) in parallel while Postgres wakes: after sleep the
+# disk is cold and Ruby would read them one at a time.
+[ -f tmp/railway-boot-files.txt ] && { xargs -d '\n' -P128 -n20 cat < tmp/railway-boot-files.txt >/dev/null 2>&1 & }
 (
-  # Postgres may be asleep too; waking it takes a few seconds, so wait for it before deciding it's empty.
-  for i in $(seq 1 60); do psql "$DATABASE_URL" -tAc "select 1" >/dev/null 2>&1 && break; echo "[railway] waiting for postgres ($i)"; sleep 2; done
+  # Postgres may be asleep too (it wakes in well under a second), so wait for it before deciding it's empty.
+  export PGCONNECT_TIMEOUT=3
+  until psql "$DATABASE_URL" -tAc "select 1" >/dev/null 2>&1; do
+    [ "$SECONDS" -ge 120 ] && break
+    [ -z "$WAITED" ] && echo "[railway] waiting for postgres" && WAITED=1
+    sleep 0.2
+  done
   # PR environments start with an empty Postgres: load the schema and seed it once. psql is much faster than booting Rails to check.
   if ! psql "$DATABASE_URL" -tAc "select 1 from schema_migrations limit 1" >/dev/null 2>&1; then
     echo "[railway] empty database, running db:prepare"
@@ -21,6 +29,12 @@ rm -f tmp/pids/server.pid
   RUBYOPT="-rbundler/setup -r/app/.railway/preload.rb" exec bundle exec rails s -b 127.0.0.1 -p "$INNER"
 ) &
 RAILS=$!
+# Serve a first page ourselves (it loads routes, views and app code) before the starting page reloads, so the
+# visitor's first page doesn't pay for it. proxy.py tells the starting page to reload once this file exists.
+rm -f tmp/railway-warm
+( until curl -s -o /dev/null "http://127.0.0.1:$INNER/up"; do sleep 0.2; done
+  curl -s -o /dev/null -H "Host: localhost:$INNER" "http://127.0.0.1:$INNER/users/auth"
+  touch tmp/railway-warm; echo "[railway] warm" ) &
 trap 'kill $RAILS 2>/dev/null' EXIT
 # The proxy listens right away and shows a "starting" page until Rails answers.
 exec python3 -I /app/.railway/proxy.py "${PORT:-8080}" "$INNER"
