@@ -25,6 +25,10 @@ Gate settings (Railway variables on `gate`):
 - `OAUTH2_PROXY_UPSTREAMS=http://app.railway.internal:8080`
 - `OAUTH2_PROXY_REDIRECT_URL=https://hcb-preview-base.up.railway.app/__auth/callback/${{RAILWAY_ENVIRONMENT_NAME}}`
 
+The project uses Railway's focused PR environments, which only deploy services the PR touches and the services they
+reference. `app` has `PREVIEW_GATE_HOST=${{gate.RAILWAY_PUBLIC_DOMAIN}}` so every preview also brings up its gate; `auth`
+is only needed in the base environment and stays skipped in PR previews.
+
 A GitHub OAuth app allows one callback host, and each preview has its own host. GitHub accepts any path under the
 registered callback (`https://hcb-preview-base.up.railway.app/__auth/callback`), so each gate asks GitHub to come back to
 `.../__auth/callback/<environment>`, and the `auth` service (a Caddyfile in its `CADDYFILE` variable) redirects that
