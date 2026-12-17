@@ -29,6 +29,12 @@ rm -f tmp/pids/server.pid
   RUBYOPT="-rbundler/setup -r/app/.railway/preload.rb" exec bundle exec rails s -b 127.0.0.1 -p "$INNER"
 ) &
 RAILS=$!
+# Serve a first page ourselves (it loads routes, views and app code) before the starting page reloads, so the
+# visitor's first page doesn't pay for it. proxy.py tells the starting page to reload once this file exists.
+rm -f tmp/railway-warm
+( until curl -s -o /dev/null "http://127.0.0.1:$INNER/up"; do sleep 0.2; done
+  curl -s -o /dev/null -H "Host: localhost:$INNER" "http://127.0.0.1:$INNER/users/auth"
+  touch tmp/railway-warm; echo "[railway] warm" ) &
 trap 'kill $RAILS 2>/dev/null' EXIT
 # The proxy listens right away and shows a "starting" page until Rails answers.
 exec python3 -I /app/.railway/proxy.py "${PORT:-8080}" "$INNER"
