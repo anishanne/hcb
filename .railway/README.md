@@ -47,7 +47,9 @@ CSRF cookie, exchanges the code with its client secret, and checks the username.
 ## What is in this folder
 
 - `Dockerfile`, `run.sh`: build and start dev-mode HCB. `run.sh` loads the schema and seeds on an empty database and
-  runs `db:migrate` when a push adds migrations.
+  runs `db:migrate` when a push adds migrations. The image builds the Sprockets manifest with
+  `cache_assets.rb` so the first visitor skips asset compilation. Source changes take effect on redeploy.
+  Look for `[railway] warm-up HTTP 200` in app logs for elapsed time since the startup script began.
 - `proxy.py`: dev-server plumbing in front of Rails, no sign-in. Shows a "starting up" page while Rails boots, blocks the
   web console, rewrites Rails' `localhost:5000` links, strips the gate's cookie before Rails, and serves the dashboard on
   the base preview.
