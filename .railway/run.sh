@@ -5,9 +5,17 @@ cd /app
 INNER=5000
 export TEST_URL_HOST="localhost:$INNER"
 rm -f tmp/pids/server.pid
+# Read the files a boot opens (listed at build, see Dockerfile) in parallel while Postgres wakes: after sleep the
+# disk is cold and Ruby would read them one at a time.
+[ -f tmp/railway-boot-files.txt ] && { xargs -d '\n' -P128 -n20 cat < tmp/railway-boot-files.txt >/dev/null 2>&1 & }
 (
-  # Postgres may be asleep too; waking it takes a few seconds, so wait for it before deciding it's empty.
-  for i in $(seq 1 60); do psql "$DATABASE_URL" -tAc "select 1" >/dev/null 2>&1 && break; echo "[railway] waiting for postgres ($i)"; sleep 2; done
+  # Postgres may be asleep too (it wakes in well under a second), so wait for it before deciding it's empty.
+  export PGCONNECT_TIMEOUT=3
+  until psql "$DATABASE_URL" -tAc "select 1" >/dev/null 2>&1; do
+    [ "$SECONDS" -ge 120 ] && break
+    [ -z "$WAITED" ] && echo "[railway] waiting for postgres" && WAITED=1
+    sleep 0.2
+  done
   # PR environments start with an empty Postgres: load the schema and seed it once. psql is much faster than booting Rails to check.
   if ! psql "$DATABASE_URL" -tAc "select 1 from schema_migrations limit 1" >/dev/null 2>&1; then
     echo "[railway] empty database, running db:prepare"
