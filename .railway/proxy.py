@@ -26,7 +26,7 @@ STARTING = """<!doctype html><meta charset="utf-8"><meta name="viewport" content
 @keyframes r{to{transform:rotate(360deg)}}p{margin:6px}small{opacity:.7}</style>
 <body><div><div class="s" role="status" aria-label="Loading"></div>
 <p>This preview was asleep and is starting up.</p>
-<p><small><span id="t">{n}</span>s so far. It usually takes about 30 seconds.</small></p></div>
+<p><small><span id="t">{n}</span>s so far. It usually takes about 10 seconds.</small></p></div>
 <script>let t={n};setInterval(()=>{document.getElementById("t").textContent=++t},1000)</script>"""
 
 def strip_gate_cookie(cookie):  # Rails never needs the gate's session cookie
