@@ -19,7 +19,8 @@ reachable only over Railway's private network.
 `gate` sends `/oauth2/*` to `oauth`, and checks every other request with `oauth`'s `/oauth2/auth` (Caddy
 `forward_auth`) before forwarding it to `app` with the signed-in username in `X-Auth-Request-User`. Not signed in means
 a redirect to `/oauth2/start`. `oauth` and `app` sleep with everything else; Caddy retries a sleeping upstream
-(`lb_try_duration`) while it wakes, so a cold visit waits a few seconds instead of getting an error page.
+for a few seconds, then answers with a "waking up" page that reloads itself until the preview is ready, so nobody waits
+on a blank tab.
 
 `oauth` settings (Railway variables):
 
