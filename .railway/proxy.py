@@ -13,13 +13,14 @@ import dashboard
 
 UPSTREAM = int(sys.argv[2]) if len(sys.argv) > 2 else 5000
 ORIGINS = [o for scheme in ("http", "https") for b in [f"{scheme}://localhost:{UPSTREAM}"] for o in (b, urllib.parse.quote(b, safe=""))]
+WARM_FILE = "/app/tmp/railway-warm"  # run.sh touches it once Rails has served a first page
 BOOTED = time.time()  # the proxy starts with the container, so this is when the wake began
 BASE = os.environ.get("RAILWAY_ENVIRONMENT_NAME") == os.environ.get("PREVIEW_BASE_ENV", "preview-base")
 DROP = ("host", "x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "x-forwarded-ssl", "x-forwarded-port",
         "x-real-ip", "connection", "authorization", "x-forwarded-user", "x-forwarded-email",
         "x-forwarded-preferred-username", "x-forwarded-groups", "x-forwarded-access-token")
 STARTING = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<meta http-equiv="refresh" content="3"><title>Starting up</title>
+<meta http-equiv="refresh" content="10"><title>Starting up</title>
 <style>body{font:16px system-ui;display:grid;place-items:center;height:90vh;margin:0;text-align:center;color:#333}
 @media(prefers-color-scheme:dark){body{background:#17171d;color:#ddd}}
 .s{width:36px;height:36px;margin:0 auto 20px;border:4px solid #8884;border-top-color:#ec3750;border-radius:50%;animation:r .8s linear infinite}
@@ -27,7 +28,8 @@ STARTING = """<!doctype html><meta charset="utf-8"><meta name="viewport" content
 <body><div><div class="s" role="status" aria-label="Loading"></div>
 <p>This preview was asleep and is starting up.</p>
 <p><small><span id="t">{n}</span>s so far. It usually takes about 10 seconds.</small></p></div>
-<script>let t={n};setInterval(()=>{document.getElementById("t").textContent=++t},1000)</script>"""
+<script>let t={n};setInterval(()=>{document.getElementById("t").textContent=++t},1000)
+setInterval(()=>fetch("/__preview_ready",{cache:"no-store"}).then(r=>{if(r.ok)location.reload()},()=>{}),500)</script>"""
 
 def strip_gate_cookie(cookie):  # Rails never needs the gate's session cookie
     return "; ".join(p for p in cookie.split(";") if not p.strip().startswith("_oauth2_proxy"))
@@ -37,6 +39,8 @@ class H(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if "/__web_console" in path or ".." in path:
             return self._status(404)
+        if path == "/__preview_ready":  # the starting page polls this and reloads the moment Rails is warm
+            return self._status(204 if os.path.exists(WARM_FILE) else 503)
         if BASE and path.startswith("/__dashboard"):
             return dashboard.handle(self, path, self.headers.get("X-Forwarded-User") or "")
         length = int(self.headers.get("Content-Length") or 0)

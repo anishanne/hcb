@@ -39,5 +39,10 @@ proxy.BASE = False
 assert json.loads(req("/__dashboard")[1])["headers"]["Host"]  # PR preview: just an app path
 proxy.UPSTREAM = 1  # nothing listening: Rails still booting
 r, body = req("/"); assert r.status == 503 and b"starting up" in body
+proxy.WARM_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "__pycache__", "warm-test")
+if os.path.exists(proxy.WARM_FILE): os.remove(proxy.WARM_FILE)
+assert req("/__preview_ready")[0].status == 503
+os.makedirs(os.path.dirname(proxy.WARM_FILE), exist_ok=True); open(proxy.WARM_FILE, "w").close()
+assert req("/__preview_ready")[0].status == 204; os.remove(proxy.WARM_FILE)
 assert proxy.DualStack.address_family == socket.AF_INET6
 print("ok")
