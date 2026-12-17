@@ -48,8 +48,9 @@ CSRF cookie, exchanges the code with its client secret, and checks the username.
 ## What happens on a cold start
 
 The image builds JS, CSS, the Sprockets manifest and Bootsnap caches. The Dockerfile also records the files Ruby
-reads during startup. A new deployment picks up code changes. Previews still use development settings with reloading
-disabled, seeded data and local storage. Bundler loads Poppler during startup as in production, so the first PDF
+reads or maps during startup, skipping Ruby sources that Bootsnap only checks for freshness.
+A new deployment picks up code changes. Previews still use development settings with reloading disabled,
+seeded data and local storage. Bundler loads Poppler during startup as in production, so the first PDF
 doesn't have to load the library.
 
 On each start, `run.sh` launches the private proxy and Rails while warming the disk cache in batches.
@@ -71,7 +72,9 @@ Start with the app asleep. Record when the gate first requests the app, the star
 redirect to GitHub measures the sign-in gate separately. The app is private and only receives signed-in traffic.
 
 Filter app logs for `[railway]`. The timings start at the entry script, after Railway has started the VM.
-The gem time includes Ruby and Bundler startup. The schema wait is only the time left after that work overlaps.
+The prefetch and schema messages show when each background task finishes. The gem time includes Ruby startup
+and the preload step (Bundler, Bootsnap and Active Support). CPU times cover the Rails process through gem
+loading. Schema wait counts only the time left after that work overlaps.
 Rails initialization and `warm-up HTTP 200` are cumulative times. GC time is included. A new database also pays
 for the initial schema and seeds. Compare several wakes in the same regions, and record which dependencies slept.
 

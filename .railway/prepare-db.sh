@@ -33,3 +33,4 @@ if [[ -n $pending ]]; then
   echo "[railway] migrating database"
   exec ruby -r./.railway/preload.rb bin/rails db:migrate
 fi
+echo "[railway] schema up to date"
