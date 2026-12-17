@@ -1,10 +1,11 @@
-# Preview hardening, loaded via RUBYOPT so the deployed checkout stays untouched.
+# Preview settings shared by the build and server. Keep the application checkout untouched.
 require "/app/config/boot" # bundler and bootsnap first, so the requires below skip a scan of every gem's lib dir
 require "active_support"
 ActiveSupport.on_load(:before_initialize) do |app|
   # Code changes always deploy a new image. Skip per-request file checks.
   app.config.enable_reloading = false
   app.config.active_record.verbose_query_logs = false
+  app.config.active_record.dump_schema_after_migration = false # match production and leave the image schema intact
   app.config.active_record.migration_error = false # don't 500 over pending migrations
   app.config.consider_all_requests_local = false # public: no debug pages, so no web-console either
 end
