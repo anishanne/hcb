@@ -1,6 +1,6 @@
 # Small front for a dev-mode HCB preview. It has no public domain: the only way in is the `gate` service
-# (oauth2-proxy, configured in Railway, not in this repo), which signs people in with GitHub and forwards
-# to this over Railway's private network. This file only does dev-server plumbing:
+# (Caddy, asking the `oauth` service, oauth2-proxy, who is signed in; both configured in Railway, not in this repo),
+# which forwards to this over Railway's private network. This file only does dev-server plumbing:
 #   - a "starting up" page while Rails boots after a deploy or a wake from sleep
 #   - blocks the dev-mode web console (it runs code on the server)
 #   - makes Rails, which thinks it lives at http://localhost:5000, answer with relative links
@@ -18,7 +18,8 @@ BOOTED = time.time()  # the proxy starts with the container, so this is when the
 BASE = os.environ.get("RAILWAY_ENVIRONMENT_NAME") == os.environ.get("PREVIEW_BASE_ENV", "preview-base")
 DROP = ("host", "x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "x-forwarded-ssl", "x-forwarded-port",
         "x-real-ip", "connection", "authorization", "x-forwarded-user", "x-forwarded-email",
-        "x-forwarded-preferred-username", "x-forwarded-groups", "x-forwarded-access-token")
+        "x-forwarded-preferred-username", "x-forwarded-groups", "x-forwarded-access-token",
+        "x-auth-request-user", "x-auth-request-email")
 STARTING = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta http-equiv="refresh" content="10"><title>Starting up</title>
 <style>body{font:16px system-ui;display:grid;place-items:center;height:90vh;margin:0;text-align:center;color:#333}
@@ -42,7 +43,7 @@ class H(BaseHTTPRequestHandler):
         if path == "/__preview_ready":  # the starting page polls this and reloads the moment Rails is warm
             return self._status(204 if os.path.exists(WARM_FILE) else 503)
         if BASE and path.startswith("/__dashboard"):
-            return dashboard.handle(self, path, self.headers.get("X-Forwarded-User") or "")
+            return dashboard.handle(self, path, self.headers.get("X-Auth-Request-User") or "")  # set by the gate from oauth2-proxy
         length = int(self.headers.get("Content-Length") or 0)
         payload = self.rfile.read(length) if length else None
         headers = {k: v for k, v in self.headers.items() if k.lower() not in DROP}

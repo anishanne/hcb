@@ -26,15 +26,15 @@ def req(path, method="GET", headers=None):
     c.request(method, path, headers={"Host": "gate.example", **(headers or {})})
     r = c.getresponse(); return r, r.read()
 
-r, body = req("/", headers={"Cookie": "_oauth2_proxy=secret; _hcb_session=abc", "X-Forwarded-User": "anishanne", "Authorization": "Basic x"})
+r, body = req("/", headers={"Cookie": "_oauth2_proxy=secret; _hcb_session=abc", "X-Auth-Request-User": "anishanne", "Authorization": "Basic x"})
 sent = json.loads(body)["headers"]
 assert r.status == 200 and sent["Host"] == f"localhost:{rails}"
 assert sent["Cookie"] == "_hcb_session=abc", sent["Cookie"]  # the gate's session cookie never reaches Rails
-assert "X-Forwarded-User" not in sent and "Authorization" not in sent
+assert "X-Auth-Request-User" not in sent and "Authorization" not in sent
 assert json.loads(body)["link"] == "/x"  # Rails' localhost links made relative
 r, _ = req("/redirect"); assert r.getheader("Location") == "/users/auth?return_to=%2Fadmin", r.getheader("Location")
 assert req("/__web_console/repl_sessions/1")[0].status == 404 and req("/a/../b")[0].status == 404
-assert req("/__dashboard", headers={"X-Forwarded-User": "anishanne"})[0].status == 200  # base preview: dashboard (token note)
+assert req("/__dashboard", headers={"X-Auth-Request-User": "anishanne"})[0].status == 200  # base preview: dashboard (token note)
 proxy.BASE = False
 assert json.loads(req("/__dashboard")[1])["headers"]["Host"]  # PR preview: just an app path
 proxy.UPSTREAM = 1  # nothing listening: Rails still booting
