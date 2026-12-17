@@ -11,4 +11,8 @@ ActiveSupport.on_load(:before_initialize) do |app|
 end
 ActiveSupport.on_load(:after_initialize) do
   Rack::MiniProfiler.config.enabled = false if defined?(Rack::MiniProfiler)
+
+  # HCB excludes every Ahoy visit. Check the bot list without compiling the
+  # device and OS patterns on the first login, before that exclusion runs.
+  Ahoy.bot_detection_version = 1 if defined?(Ahoy) && Ahoy.exclude_method
 end

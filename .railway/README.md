@@ -3,6 +3,10 @@
 Every pull request into this branch gets its own Railway environment: HCB (dev mode, seeded data), Postgres, Redis,
 and a sign-in gate. Everything sleeps after about 10 minutes without traffic and wakes on the next visit.
 
+New PR environments inherit service settings from `preview-base`. Keep the app, Postgres, Redis and the
+sign-in services in California (`us-west2`). Set the region explicitly in Railway when adding a service.
+The workspace default can put it far from the app and add a cross-region round trip to each request.
+
 ## Who can get in
 
 Sign-in is not in this repo. Each environment has two stock services, configured only through Railway variables, so a
@@ -53,6 +57,11 @@ separately so the startup script can warm their metadata without reading their c
 A new deployment picks up code changes. Previews still use development settings with reloading disabled,
 seeded data and local storage. Bundler loads Poppler during startup as in production, so the first PDF
 doesn't have to load the library.
+
+HCB excludes all visits in `config/initializers/ahoy.rb`. Ahoy checks for bots before applying that rule.
+Previews use its known-bot list (version 1) to avoid compiling device and OS patterns on the first login.
+The visitor cookies and exclusion rule stay in place. Removing the exclusion restores Ahoy's default check.
+If the rule ever starts allowing some visits, revisit this setting so those visits use production's classification.
 
 On each start, `run.sh` launches the private proxy and Rails while warming the disk cache in batches.
 `server.rb` runs `prepare-db.sh` while Ruby loads gems. The script waits for Postgres and checks migration versions
