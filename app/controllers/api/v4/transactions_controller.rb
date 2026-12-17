@@ -6,7 +6,7 @@ module Api
       include SetEvent
 
       before_action :set_api_event, only: [:update, :memo_suggestions]
-      skip_after_action :verify_authorized, only: [:missing_receipt]
+      skip_verify_authorized only: [:missing_receipt]
 
       def index
         @event = Event.find_by_public_id(params[:id]) || Event.find_by!(slug: params[:id]) # we don't use set_api_event here because it is passed as id in the url
@@ -90,7 +90,7 @@ module Api
 
             tags.each do |tag|
               authorize! tag, to: :toggle_tag?
-              raise Pundit::NotAuthorizedError unless policy(ledger_item).toggle_tag?(tag)
+              raise Authz::Forbidden unless policy_for(record: ledger_item).toggle_tag?(tag)
             end
 
             ledger_item.tags = tags
@@ -112,7 +112,7 @@ module Api
 
       def mark_no_receipt
         @hcb_code = HcbCode.find_by_public_id!(params[:id])
-        authorize! @hcb_code, to: :mark_no_or_lost?, with: Authz::ReceiptablePolicy
+        authorize! @hcb_code, to: :mark_no_or_lost?, with: ReceiptablePolicy
 
         @hcb_code.no_or_lost_receipt!
         render json: { message: "Transaction marked as no/lost receipt" }, status: :ok
