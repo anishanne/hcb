@@ -318,8 +318,6 @@ class Receipt < ApplicationRecord
   end
 
   def pdf_text
-    require "poppler"
-
     doc = if self.attachment_changes["file"]&.attachable
             Poppler::Document.new(File.read(self.attachment_changes["file"].attachable))
           else
