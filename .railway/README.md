@@ -45,15 +45,34 @@ GitHub to come back to `.../__auth/callback/<environment>`, and the `auth` servi
 CSRF cookie, exchanges the code with its client secret, and checks the username. The relay only forwards to
 `hcb-pr-<number>` gates and the base gate, and a code is useless without the client secret, which only `oauth` holds.
 
-## What is in this folder
+## What happens on a cold start
 
-- `Dockerfile`, `run.sh`: build and start dev-mode HCB. `run.sh` loads the schema and seeds on an empty database and
-  runs `db:migrate` when a push adds migrations. The image builds the Sprockets manifest with
-  `cache_assets.rb` so the first visitor skips asset compilation. Source changes take effect on redeploy.
-  Look for `[railway] warm-up HTTP 200` in app logs for elapsed time since the startup script began.
-- `proxy.py`: dev-server plumbing in front of Rails, no sign-in. Shows a "starting up" page while Rails boots, blocks the
-  web console, rewrites Rails' `localhost:5000` links, strips the gate's cookie before Rails, and serves the dashboard on
-  the base preview.
-- `dashboard.py`: `/__dashboard` on the base preview. Needs a sealed `RAILWAY_API_TOKEN` (workspace token) on `app` in
-  the base environment.
-- `test_proxy.py`: `python3 -I .railway/test_proxy.py`
+The image builds JS, CSS, the Sprockets manifest and Bootsnap caches. The Dockerfile also records the files Ruby
+reads during startup. A new deployment picks up code changes. Previews still use development settings with reloading
+disabled, seeded data and local storage. Bundler loads Poppler during startup as in production, so the first PDF
+doesn't have to load the library.
+
+On each start, `run.sh` launches the private proxy and Rails while warming the disk cache in batches.
+`server.rb` runs `prepare-db.sh` while Ruby loads gems. The script waits for Postgres and checks migration versions
+in one connection. It runs `db:prepare` on a new database or `db:migrate` if the image contains a pending migration.
+Only for the initial `db:prepare`, `schema.rb` wraps the existing `db/schema.rb` in one PostgreSQL transaction.
+Pending migrations and seeds keep their usual transaction boundaries. As in production, migrations do not rewrite
+the schema file. Rails waits for database setup before running initializers. A failed database job fails startup.
+
+`proxy.py` shows a starting page while Puma boots. It requests `/users/auth` locally and marks `/__preview_ready`
+ready after an HTTP 200. The gate can reuse its connection for readiness polls, pages and assets. The proxy also
+blocks the web console, rewrites Rails' `localhost:5000` links and strips the gate's cookie. On the base preview it
+serves `/__dashboard` via `dashboard.py`, which needs a sealed `RAILWAY_API_TOKEN` on the base app service.
+
+## Measuring a wake
+
+Start with the app asleep. Record when the gate first requests the app, the starting response, the first 204 from
+`/__preview_ready`, a 200 from `/users/auth` and a successful fetch of the fingerprinted JS from that page. A public
+redirect to GitHub measures the sign-in gate separately. The app is private and only receives signed-in traffic.
+
+Filter app logs for `[railway]`. The timings start at the entry script, after Railway has started the VM.
+The gem time includes Ruby and Bundler startup. The schema wait is only the time left after that work overlaps.
+Rails initialization and `warm-up HTTP 200` are cumulative times. GC time is included. A new database also pays
+for the initial schema and seeds. Compare several wakes in the same regions, and record which dependencies slept.
+
+Run the startup checks with `bash .railway/test_prepare_db.sh` and `python3 -I .railway/test_proxy.py`.
