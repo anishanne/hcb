@@ -48,7 +48,8 @@ CSRF cookie, exchanges the code with its client secret, and checks the username.
 ## What happens on a cold start
 
 The image builds JS, CSS, the Sprockets manifest and Bootsnap caches. The Dockerfile also records the files Ruby
-reads or maps during startup, skipping Ruby sources that Bootsnap only checks for freshness.
+reads or maps during startup. For sources that Bootsnap only checks for freshness, it records the paths
+separately so the startup script can warm their metadata without reading their contents.
 A new deployment picks up code changes. Previews still use development settings with reloading disabled,
 seeded data and local storage. Bundler loads Poppler during startup as in production, so the first PDF
 doesn't have to load the library.

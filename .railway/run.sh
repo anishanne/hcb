@@ -11,7 +11,10 @@ echo "[railway] starting preview"
 # Batch reads to keep file I/O parallel without launching a thousand processes.
 if [[ -s tmp/railway-boot-files.txt ]]; then
   (
-    if xargs -d '\n' -P32 -n128 cat < tmp/railway-boot-files.txt >/dev/null 2>&1; then
+    # Bootsnap still checks the original file's metadata on a cache hit.
+    xargs -r -d '\n' -P16 -n256 stat --printf='' -- 2>/dev/null < tmp/railway-boot-paths.txt &
+    paths=$!
+    if xargs -d '\n' -P32 -n128 cat < tmp/railway-boot-files.txt >/dev/null 2>&1 && wait "$paths"; then
       echo "[railway] prefetch finished"
     else
       echo "[railway] prefetch incomplete, continuing"
