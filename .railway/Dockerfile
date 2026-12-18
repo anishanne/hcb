@@ -1,7 +1,7 @@
-# Railway preview image: dev-mode HCB behind the private proxy and the external sign-in gate.
+# Railway preview image. Caddy authenticates requests before they reach private Puma.
 FROM ruby:4.0.10
 RUN apt-get update -qq && apt-get install -y --no-install-recommends \
-      postgresql-client poppler-utils libvips python3 strace \
+      postgresql-client poppler-utils libvips strace \
       libpoppler-glib-dev libgirepository1.0-dev libcairo2-dev pkg-config \
     && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && apt-get install -y nodejs \
     && corepack enable && rm -rf /var/lib/apt/lists/*

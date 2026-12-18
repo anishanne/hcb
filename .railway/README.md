@@ -1,91 +1,94 @@
 # Railway PR previews
 
-Every pull request into this branch gets its own Railway environment: HCB (dev mode, seeded data), Postgres, Redis,
-and a sign-in gate. Everything sleeps after about 10 minutes without traffic and wakes on the next visit.
+Each PR gets an isolated development copy of HCB, seeded Postgres, Redis and a GitHub sign-in gate.
+New previews inherit settings from `preview-base`. Keep all services in California (`us-west2`) with
+Railway sleep enabled. The workspace default may place new services in a different region.
 
-New PR environments inherit service settings from `preview-base`. Keep the app, Postgres, Redis and the
-sign-in services in California (`us-west2`). Set the region explicitly in Railway when adding a service.
-The workspace default can put it far from the app and add a cross-region round trip to each request.
+## Request path
 
-## Who can get in
+```text
+Browser ── HTTPS ──> gate (Caddy) ── authorized request ──> app (Puma / Rails)
+                         │                                     ├─ Postgres
+                         └─ session check ──> oauth             └─ Redis
 
-Sign-in is not in this repo. Each environment has two stock services, configured only through Railway variables, so a
-pull request cannot change or remove them. `gate` is the only service with a public address; `oauth` and `app` are
-reachable only over Railway's private network.
+GitHub ──> shared callback relay (auth) ──> this preview's gate ──> oauth
+```
 
-| Service | Source | Public address | Job |
+| Service | Image or source | Public address | Role |
 | --- | --- | --- | --- |
-| `gate` | `caddy:2.11.9-alpine` (Caddyfile in `CADDYFILE`) | `gate-<env>.up.railway.app` (base: `hcb-preview-main`) | Asks `oauth` who is signed in, then forwards to `app` |
-| `oauth` | `quay.io/oauth2-proxy/oauth2-proxy:v7.15.6` | none | GitHub sign-in and the username check |
-| `auth` | `caddy:2.11.9-alpine` (Caddyfile in `CADDYFILE`) | `hcb-preview-base.up.railway.app` | Relays GitHub's callback to the right gate |
-| `app` | this repo, `.railway/Dockerfile` | none | Dev-mode HCB |
+| `gate` | `caddy:2.11.9-alpine` | `gate-<env>.up.railway.app` (base `hcb-preview-main.up.railway.app`) | Enforces sign-in, shows the wake page and forwards requests to Puma |
+| `oauth` | `quay.io/oauth2-proxy/oauth2-proxy:v7.15.6` | Private | Verifies GitHub identities and the preview's access list |
+| `auth` | `caddy:2.11.9-alpine` | `hcb-preview-base.up.railway.app` | Routes GitHub callbacks to the right preview. Only deployed on the base |
+| `app` | This repo's `.railway/Dockerfile` | Private | Runs HCB and, on the base only, the preview dashboard |
+| `Postgres`, `Redis` | Railway databases | Private | Store each preview's data on its own volumes |
 
-`gate` sends `/oauth2/*` to `oauth`, and checks every other request with `oauth`'s `/oauth2/auth` (Caddy
-`forward_auth`) before forwarding it to `app` with the signed-in username in `X-Auth-Request-User`. Not signed in means
-a redirect to `/oauth2/start`. `oauth` and `app` sleep with everything else; Caddy retries a sleeping upstream
-for a few seconds, then answers with a "waking up" page that reloads itself until the preview is ready, so nobody waits
-on a blank tab.
+## The gate and GitHub sign-in
 
-`oauth` settings (Railway variables):
+The gate runs the stock Caddy image. Its Railway `CADDYFILE` variable holds a reviewed copy of
+[`Caddyfile`](Caddyfile). Apply gate changes explicitly on `preview-base` after review and testing.
+Keep this configuration independent of PR builds. A PR can change its own app code, but must never
+control the gate, OAuth credentials or callback relay. Existing PRs keep their own settings.
 
-- `OAUTH2_PROXY_PROVIDER=github`, `OAUTH2_PROXY_EMAIL_DOMAINS=*`. GitHub asks for email and read-only org access,
-  because oauth2-proxy's GitHub login always lists the user's orgs; access is still decided only by the list below.
-- `OAUTH2_PROXY_GITHUB_USERS` lists the GitHub usernames allowed in (exact case). With no org or team set, anyone
-  else is refused.
-- `OAUTH2_PROXY_COOKIE_SECRET=${{ secret(32) }}` (a different one in every environment), `OAUTH2_PROXY_COOKIE_EXPIRE=24h`,
-  `OAUTH2_PROXY_COOKIE_SAMESITE=lax`
+The gate listens on `PORT=4180` and uses `OAUTH_UPSTREAM=oauth.railway.internal:4180` and
+`APP_UPSTREAM=app.railway.internal:8080`. The app listens on `PORT=8080`. Set
+`PREVIEW_GATE_HOST=${{gate.RAILWAY_PUBLIC_DOMAIN}}` and `PREVIEW_OAUTH_HOST=${{oauth.RAILWAY_PRIVATE_DOMAIN}}`
+on the app so Railway's focused PR environments include both sign-in services.
+
+Caddy routes `/oauth2/*` to OAuth2 Proxy. For other paths it checks `/oauth2/auth`. Signed-out visitors
+go to `/oauth2/start` with the original destination. For authorized requests Caddy strips the gate
+cookies and client-supplied identity headers. It passes the verified username only to the base
+dashboard. HCB uses its own login and session. Rails accepts the gate host and uses HTTPS for links,
+secure cookies, origin checks and WebAuthn. Both the gate and preview app disable web console access.
+
+Configure `oauth` with the following Railway variables.
+
+- `OAUTH2_PROXY_PROVIDER=github`, `OAUTH2_PROXY_EMAIL_DOMAINS=*`. GitHub asks for email and read-only org access.
+- `OAUTH2_PROXY_GITHUB_USERS` lists allowed GitHub usernames in exact case. Leave org and team rules unset.
+- `OAUTH2_PROXY_COOKIE_SECRET=${{ secret(32) }}` gives each preview a different secret.
+  Set `OAUTH2_PROXY_COOKIE_EXPIRE=24h` and `OAUTH2_PROXY_COOKIE_SAMESITE=lax`.
 - `OAUTH2_PROXY_UPSTREAMS=static://202`, `OAUTH2_PROXY_SET_XAUTHREQUEST=true`, `OAUTH2_PROXY_REVERSE_PROXY=true`,
   `OAUTH2_PROXY_HTTP_ADDRESS=[::]:4180`
 - `OAUTH2_PROXY_REDIRECT_URL=https://hcb-preview-base.up.railway.app/__auth/callback/${{RAILWAY_ENVIRONMENT_NAME}}`
 
-The project uses Railway's focused PR environments, which only deploy services the PR touches and the services they
-reference. `app` has `PREVIEW_GATE_HOST=${{gate.RAILWAY_PUBLIC_DOMAIN}}` and `PREVIEW_OAUTH_HOST=${{oauth.RAILWAY_PRIVATE_DOMAIN}}`
-so every preview also brings up its gate and oauth; `auth` is only needed in the base environment and stays skipped.
+GitHub accepts one callback host. The shared relay accepts only `preview-base` and `hcb-pr-<number>`
+and redirects the browser to that gate's `/oauth2/callback` with the query intact. Its OAuth2 Proxy
+checks state and the CSRF cookie, exchanges the code with GitHub and verifies the username.
 
-A GitHub OAuth app allows one callback host, and each preview has its own host. The app's callback
-`https://hcb-preview-base.up.railway.app/__auth/callback` has GitHub's wildcard matching turned on, so each preview asks
-GitHub to come back to `.../__auth/callback/<environment>`, and the `auth` service redirects that request, unchanged, to
-`https://gate-<environment>.up.railway.app/oauth2/callback`. That preview's oauth2-proxy then checks the state and its own
-CSRF cookie, exchanges the code with its client secret, and checks the username. The relay only forwards to
-`hcb-pr-<number>` gates and the base gate, and a code is useless without the client secret, which only `oauth` holds.
+## Dashboard
 
-## What happens on a cold start
+On `preview-base`, Puma serves [`/__dashboard`](https://hcb-preview-main.up.railway.app/__dashboard)
+through [Rack middleware](dashboard.rb). The dashboard uses the base app's **sealed** `RAILWAY_API_TOKEN`.
+Keep that token off all PRs. The startup script removes it from the process environment before
+starting helpers. The dashboard caches its table for 15 seconds. Sleep requests require the gate
+identity and a same-origin form. They resolve deployment IDs from the current project.
 
-The image builds JS, CSS, the Sprockets manifest and Bootsnap caches. The Dockerfile also records the files Ruby
-reads or maps during startup. For sources that Bootsnap only checks for freshness, it records the paths
-separately so the startup script can warm their metadata without reading their contents.
-A new deployment picks up code changes. Previews still use development settings with reloading disabled,
-seeded data and local storage. Bundler loads Poppler during startup as in production, so the first PDF
-doesn't have to load the library.
+## Cold starts
 
-HCB excludes all visits in `config/initializers/ahoy.rb`. Ahoy checks for bots before applying that rule.
-Previews use its known-bot list (version 1) to avoid compiling device and OS patterns on the first login.
-The visitor cookies and exclusion rule stay in place. Removing the exclusion restores Ahoy's default check.
-If the rule ever starts allowing some visits, revisit this setting so those visits use production's classification.
+On a sleeping preview, allow roughly 30 seconds plus GitHub sign-in. Some wakes take longer.
+If OAuth or Puma is unreachable, Caddy briefly retries and serves a temporary loading page for GETs.
+The browser retries the original URL every two seconds. Actual application responses pass through.
+There is no separate readiness endpoint, background login or second HTTP server.
 
-On each start, `run.sh` launches the private proxy and Rails while warming the disk cache in batches.
-`server.rb` runs `prepare-db.sh` while Ruby loads gems. The script waits for Postgres and checks migration versions
-in one connection. It runs `db:prepare` on a new database or `db:migrate` if the image contains a pending migration.
-Only for the initial `db:prepare`, `schema.rb` wraps the existing `db/schema.rb` in one PostgreSQL transaction.
-Pending migrations and seeds keep their usual transaction boundaries. As in production, migrations do not rewrite
-the schema file. Rails waits for database setup before running initializers. A failed database job fails startup.
+The image builds JS, CSS, the Sprockets manifest and Bootsnap caches. It records files read at startup
+and paths Bootsnap only checks for freshness. On wake, `run.sh` starts Puma. [`server.rb`](server.rb)
+starts short-lived file prefetch and [database setup](prepare-db.sh) while Ruby loads gems. Rails
+waits for database setup before running initializers. A failed database job stops startup.
 
-`proxy.py` shows a starting page while Puma boots. It requests `/users/auth` locally and marks `/__preview_ready`
-ready after an HTTP 200. The gate can reuse its connection for readiness polls, pages and assets. The proxy also
-blocks the web console, rewrites Rails' `localhost:5000` links and strips the gate's cookie. On the base preview it
-serves `/__dashboard` via `dashboard.py`, which needs a sealed `RAILWAY_API_TOKEN` on the base app service.
+A new PR also needs the image build and database seeds. The script runs `db:prepare` for an empty
+database and `db:migrate` for pending migrations. Only the initial schema import uses the transaction
+in [`schema.rb`](schema.rb). Migrations and seeds keep their usual transaction boundaries.
 
-## Measuring a wake
+Previews use development settings with reloading disabled, local storage and eager Poppler loading.
+HCB currently excludes all Ahoy visits. Previews use the known-bot check to avoid compiling device and
+OS patterns on the first request. Revisit that setting if HCB starts recording visits.
 
-Start with the app asleep. Record when the gate first requests the app, the starting response, the first 204 from
-`/__preview_ready`, a 200 from `/users/auth` and a successful fetch of the fingerprinted JS from that page. A public
-redirect to GitHub measures the sign-in gate separately. The app is private and only receives signed-in traffic.
+## Verification
 
-Filter app logs for `[railway]`. The timings start at the entry script, after Railway has started the VM.
-The prefetch and schema messages show when each background task finishes. The gem time includes Ruby startup
-and the preload step (Bundler, Bootsnap and Active Support). CPU times cover the Rails process through gem
-loading. Schema wait counts only the time left after that work overlaps.
-Rails initialization and `warm-up HTTP 200` are cumulative times. GC time is included. A new database also pays
-for the initial schema and seeds. Compare several wakes in the same regions, and record which dependencies slept.
-
-Run the startup checks with `bash .railway/test_prepare_db.sh` and `python3 -I .railway/test_proxy.py`.
+- Run `bash .railway/test_prepare_db.sh` for database startup decisions.
+- Run `bundle exec ruby .railway/test_preview.rb` with Caddy 2.11.9 on the path or set `CADDY` to
+  its executable. The test uses ports 4001, 4005 and 4006. Use an isolated container for these test servers.
+- For cold timings, verify that all services are asleep. Measure the public redirect separately from
+  the first private request from the gate to Puma. Send the public Host and `X-Forwarded-Proto: https`
+  to the private app. Time the successful `/users/auth` response and its fingerprinted JS download.
+  Filter app logs for `[railway]` and Puma's listening message. Ruby, gem and Rails timings start at
+  the entry script, after the VM starts. Schema wait counts only time remaining after gem loading.
