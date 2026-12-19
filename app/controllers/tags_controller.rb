@@ -6,7 +6,7 @@ class TagsController < ApplicationController
   before_action :set_event
 
   def create
-    authorize! @event, with: Authz::TagPolicy
+    authorize! @event, with: TagPolicy
 
     label = params[:label].strip
     tag = Tag.where(label: label, event: @event).first_or_initialize(color: params[:color], emoji: params[:emoji])
@@ -21,7 +21,7 @@ class TagsController < ApplicationController
 
     if params[:ledger_item_id].present?
       ledger_item = Ledger::Item.find_by_hashid!(params[:ledger_item_id])
-      raise Pundit::NotAuthorizedError unless policy(ledger_item).toggle_tag?(tag)
+      raise Authz::Forbidden unless policy_for(record: ledger_item).toggle_tag?(tag)
 
       suppress(ActiveRecord::RecordNotUnique) do
         ledger_item.tags << tag

@@ -91,7 +91,7 @@ class InvoicesController < ApplicationController
   end
 
   def create
-    authorize! @event, with: Authz::InvoicePolicy
+    authorize! @event, with: InvoicePolicy
 
     sponsor_attrs = filtered_params[:sponsor_attributes]
 
@@ -262,7 +262,7 @@ class InvoicesController < ApplicationController
       :item_description,
       :item_amount,
       :sponsor_id,
-      sponsor_attributes: policy(Sponsor).permitted_attributes
+      sponsor_attributes: policy_for(record: Sponsor).permitted_attributes
     )
   end
 

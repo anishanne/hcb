@@ -5,7 +5,7 @@ class DocumentsController < ApplicationController
 
   before_action :set_event, only: [:index, :new, :fiscal_sponsorship_letter, :verification_letter], if: -> { params[:id] || params[:event_id] }
   before_action :set_document, except: [:common_index, :index, :new, :create, :fiscal_sponsorship_letter, :verification_letter]
-  skip_after_action :verify_authorized, only: [:index]
+  skip_verify_authorized only: [:index]
 
   def common_index
     authorize! @active_documents = Document.common.active
@@ -22,7 +22,7 @@ class DocumentsController < ApplicationController
     @archived_documents = @event.documents.includes(:user).archived.order(created_at: :desc)
     @archived_common_documents = Document.common.archived.order(created_at: :desc)
 
-    authorize! @event, with: Authz::DocumentPolicy
+    authorize! @event, with: DocumentPolicy
   end
 
   def new
@@ -128,7 +128,7 @@ class DocumentsController < ApplicationController
   end
 
   def fiscal_sponsorship_letter
-    authorize! @event, with: Authz::DocumentPolicy
+    authorize! @event, with: DocumentPolicy
 
     respond_to do |format|
       format.pdf do
@@ -142,7 +142,7 @@ class DocumentsController < ApplicationController
   end
 
   def verification_letter
-    authorize! @event, with: Authz::DocumentPolicy
+    authorize! @event, with: DocumentPolicy
 
     @contract_signers = @event.organizer_positions.where(is_signee: true).includes(:user).map(&:user)
 
