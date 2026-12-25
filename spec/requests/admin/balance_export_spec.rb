@@ -6,12 +6,11 @@ require "rails_helper"
 # second through a button's `formaction`. Without Turbo nothing sends the
 # page's X-CSRF-Token header, so the token in the form has to be good for both.
 RSpec.describe "Admin balance exports", type: :request do
-  let(:admin) { create(:user, :make_admin) }
+  let_it_be(:admin) { create(:user, :make_admin) }
 
   before do
     admin_session = create(:user_session, user: admin, verified: true, expiration_at: 1.hour.from_now)
     allow_any_instance_of(SessionsHelper).to receive(:find_current_session).and_return(admin_session)
-    Flipper.enable(Admin::SidebarLayout::FLAG, admin)
   end
 
   around do |example|

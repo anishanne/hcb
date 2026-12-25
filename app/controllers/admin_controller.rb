@@ -2,7 +2,6 @@
 
 class AdminController < Admin::BaseController
   include Admin::PaymentApprovable
-  include Admin::TransferApprovable
   include Admin::ReviewRedirect
   include ComboboxSearchable
 
@@ -14,9 +13,6 @@ class AdminController < Admin::BaseController
   TASK_SIZE_UNAVAILABLE = 9999
 
   def index
-    # /admin used to redirect here; keep that for admins without the redesign.
-    return redirect_to events_admin_index_path unless admin_sidebar_layout?
-
     totals = CanonicalTransactionService::Stats::DailyTotals.new(days: 30).run
     @raised_series = totals[:raised]
     @spent_series = totals[:spent]
@@ -24,8 +20,7 @@ class AdminController < Admin::BaseController
     @raised_total = @raised_series.sum { |point| point[:value] }
     @spent_total = @spent_series.sum { |point| point[:value] }
 
-    # All-time volume, as the old admin tools page showed. Cached since it sums
-    # the whole table.
+    # All-time volume, cached since it sums the whole table.
     @transaction_volume = Rails.cache.fetch("admin/index/transaction_volume", expires_in: 1.hour) do
       CanonicalTransaction.included_in_stats.sum("abs(amount_cents)")
     end
@@ -63,16 +58,13 @@ class AdminController < Admin::BaseController
   # they were pinned. Pins live in the browser's localStorage, so the page asks
   # for them by id.
   def pinned_cards
-    return head(:not_found) unless admin_sidebar_layout?
-
     @cards = helpers.admin_pinned_cards(Array(params[:ids]))
 
     render :pinned_cards, layout: false
   end
 
   def nav
-    nav_class = admin_sidebar_layout? ? Admin::SidebarNav : Admin::Nav
-    @nav = nav_class.new(page_title: params[:title])
+    @nav = Admin::Nav.new(page_title: params[:title])
 
     render :nav, layout: false
   end
@@ -86,8 +78,8 @@ class AdminController < Admin::BaseController
     respond_to do |format|
       format.json { render json: { elapsed:, size: } }
       format.html do
-        badge = if admin_sidebar_layout? && size == TASK_SIZE_UNAVAILABLE
-                  # The redesign says so rather than showing the sentinel count.
+        badge = if size == TASK_SIZE_UNAVAILABLE
+                  # Says so rather than showing the sentinel count.
                   helpers.tag.span "?", class: "badge bg-muted h-fit tooltipped tooltipped--w", "aria-label": "Couldn't load this count"
                 else
                   helpers.badge_for size, class: "bg-#{size == 0 ? "muted" : "accent"}"
@@ -130,7 +122,7 @@ class AdminController < Admin::BaseController
                              "Are you really really sure you want to map this transaction? 🤔 it seems like a big one :)"
                            end
 
-    render_process_screen
+    render_popover_screen
   end
 
   def events
@@ -139,6 +131,8 @@ class AdminController < Admin::BaseController
     @csv_export = params[:format] == "csv"
 
     @events = filtered_events
+    return if redirect_to_sole_quick_result(@events) { |event| event_path(event) }
+
     @count = @events.count
 
     respond_to do |format|
@@ -153,7 +147,7 @@ class AdminController < Admin::BaseController
   def event_process
     @event = Event.friendly.find(params[:id])
 
-    render_process_screen
+    render_popover_screen
   end
 
   def event_new
@@ -180,7 +174,7 @@ class AdminController < Admin::BaseController
       risk_level: params[:risk_level]
     ).run
 
-    redirect_to events_admin_index_path, flash: { success: "Successfully created #{params[:name]}" }
+    redirect_to events_admin_index_path, flash: { success: "#{params[:name]} created" }
   rescue => e
     redirect_to event_new_admin_index_path, flash: { error: e.message }
   end
@@ -210,7 +204,7 @@ class AdminController < Admin::BaseController
 
     record.save
 
-    redirect_to event_path(event), flash: { success: "Successfully created #{event.name}" }
+    redirect_to event_path(event), flash: { success: "#{event.name} created" }
   rescue => e
     redirect_to event_new_from_airtable_admin_index_path, flash: { error: e.message }
   end
@@ -242,7 +236,7 @@ class AdminController < Admin::BaseController
 
     state = ::EventService::ToggleApproved.new(@event).run
 
-    redirect_after_review event_process_admin_path(@event), flash: { success: "Successfully marked as #{state}" }
+    redirect_after_review event_process_admin_path(@event), flash: { success: "Marked as #{state}" }
   rescue => e
     redirect_after_review event_process_admin_path(@event), flash: { error: e.message }
   end
@@ -303,6 +297,7 @@ class AdminController < Admin::BaseController
     relation = relation.search_name(@q) if @q
     relation = relation.where(access_level: @access_level) if @access_level.present?
     relation = relation.where.not(locked_at: nil) if @locked
+    return if redirect_to_sole_quick_result(relation) { |user| admin_user_path(user) }
 
     @count = relation.count
 
@@ -323,9 +318,12 @@ class AdminController < Admin::BaseController
 
     @q = params[:q].presence
 
-    @cards = StripeCard.includes(:event, :card_grant, stripe_cardholder: :user).page(@page).per(@per).order("stripe_cards.created_at desc")
+    @cards = StripeCard.includes(:event, :card_grant, stripe_cardholder: :user).order("stripe_cards.created_at desc")
 
     @cards = @cards.joins(stripe_cardholder: :user).where("users.full_name ILIKE :query OR users.email ILIKE :query OR stripe_cards.last4 ILIKE :query", query: "%#{User.sanitize_sql_like(@q)}%") if @q
+    return if redirect_to_sole_quick_result(@cards) { |card| stripe_card_path(card) }
+
+    @cards = @cards.page(@page).per(@per)
   end
 
   def bank_accounts
@@ -341,7 +339,7 @@ class AdminController < Admin::BaseController
     @page = params[:page] || 1
     @per = safe_per(100)
     @unique_bank_identifier = params[:unique_bank_identifier].presence
-    @bank_identifiers = known_bank_identifiers if admin_sidebar_layout?
+    @bank_identifiers = known_bank_identifiers
 
     relation = RawCsvTransaction
     relation = relation.where(unique_bank_identifier: @unique_bank_identifier) if @unique_bank_identifier
@@ -352,7 +350,7 @@ class AdminController < Admin::BaseController
   end
 
   def raw_transaction_new
-    @bank_identifiers = known_bank_identifiers if admin_sidebar_layout?
+    @bank_identifiers = known_bank_identifiers
   end
 
   def raw_transaction_create
@@ -365,9 +363,8 @@ class AdminController < Admin::BaseController
 
     redirect_to raw_transactions_admin_index_path, flash: { success: "Success" }
   rescue => e
-    # The redesign's form refills itself from these; the old one doesn't read them.
-    retry_params = admin_sidebar_layout? ? params.permit(:unique_bank_identifier, :date, :memo, :amount) : {}
-    redirect_to raw_transaction_new_admin_index_path(retry_params), flash: { error: e.message }
+    redirect_to raw_transaction_new_admin_index_path(params.permit(:unique_bank_identifier, :date, :memo, :amount)),
+                flash: { error: e.message }
   end
 
   def raw_intrafi_transactions
@@ -413,7 +410,7 @@ class AdminController < Admin::BaseController
     duplicates = transactions.count - raw_intrafi_transactions.count
 
     redirect_to raw_intrafi_transactions_admin_index_path, flash: {
-      success: "Successfully imported #{raw_intrafi_transactions.count} transactions (#{duplicates} duplicates)",
+      success: "#{raw_intrafi_transactions.count} transactions imported (#{duplicates} duplicates)",
       imported_transactions: raw_intrafi_transactions.pluck(:id),
       file:
     }
@@ -497,6 +494,7 @@ class AdminController < Admin::BaseController
 
     relation = relation.where(amount_cents: @amount.to_i).or(relation.where(amount_cents: -@amount.to_i)) if @amount
     relation = relation.where.not(amount_cents: 0) if @nonzero
+    return if redirect_to_sole_quick_result(relation) { |ledger_item| ledger_item_path(ledger_item) }
 
     @count = relation.count
 
@@ -526,6 +524,7 @@ class AdminController < Admin::BaseController
   def user_search
     @q = params[:q].presence
     users = @q.present? ? User.search_name(@q) : User.order(:full_name, :id)
+    users = users.admin if params[:admins] == "true"
     users = combobox_page(users.select(:id, :full_name, :email))
 
     # A nameless user is already labelled by their email.
@@ -724,7 +723,7 @@ class AdminController < Admin::BaseController
       common: params[:common].to_i == 1,
     ).run
 
-    redirect_to stripe_card_personalization_designs_admin_index_path, flash: { success: "Successfully created #{params[:name]}" }
+    redirect_to stripe_card_personalization_designs_admin_index_path, flash: { success: "#{params[:name]} created" }
   rescue => e
     Rails.error.report(e)
     redirect_to stripe_card_personalization_design_new_admin_index_path(name: params[:name], color: params[:color]),
@@ -734,7 +733,7 @@ class AdminController < Admin::BaseController
   def ach_start_approval
     @ach_transfer = AchTransfer.find(params[:id])
 
-    render_process_screen
+    render_popover_screen
   end
 
   def ach_approve
@@ -768,7 +767,7 @@ class AdminController < Admin::BaseController
   def ach_reject
     ach_transfer = AchTransfer.find(params[:id])
     ach_transfer.mark_rejected!(current_user)
-    ach_transfer.local_hcb_code.comments.create(content: params[:comment], user: current_user, action: :rejected_transfer) if params[:comment]
+    ach_transfer.ledger_item.comments.create(content: params[:comment], user: current_user, action: :rejected_transfer) if params[:comment]
 
     redirect_after_review ach_start_approval_admin_path(ach_transfer), flash: { success: "Success" }
   rescue => e
@@ -778,7 +777,7 @@ class AdminController < Admin::BaseController
   def disbursement_process
     @disbursement = Disbursement.find(params[:id])
 
-    render_process_screen
+    render_popover_screen
   end
 
   def disbursement_approve
@@ -802,11 +801,14 @@ class AdminController < Admin::BaseController
 
     disbursement.mark_rejected!(current_user)
 
-    disbursement.local_hcb_code.comments.create(content: params[:comment], user: current_user, action: :rejected_transfer) if params[:comment]
+    hcb_code = disbursement.local_hcb_code
+    (hcb_code.ledger_item || hcb_code).comments.create(content: params[:comment], user: current_user, action: :rejected_transfer) if params[:comment]
 
     redirect_after_review disbursement_process_admin_path(disbursement), flash: { success: "Success" }
   rescue Authz::NotAuthorized
     raise
+  rescue Repayment::Split::NotRejectableError => e
+    redirect_to disbursement_process_admin_path(params[:id]), flash: { error: e.message }
   rescue => e
     Rails.error.report(e)
     redirect_to disbursement_process_admin_path(params[:id]), flash: { error: e.message }
@@ -883,7 +885,7 @@ class AdminController < Admin::BaseController
       @approver = User.find_by(id: approval_attempt.whodunnit) if approval_attempt
     end
 
-    render_process_screen
+    render_popover_screen
   end
 
   def paypal_transfers
@@ -896,7 +898,7 @@ class AdminController < Admin::BaseController
 
     @paypal_transfers = @paypal_transfers.search_recipient(@q) if @q
 
-    @paypal_transfers.where(event_id: @event_id) if @event_id
+    @paypal_transfers = @paypal_transfers.where(event_id: @event.id) if @event
 
     @paypal_transfers = @paypal_transfers.includes(:event, ledger_item: [:hcb_code, :primary_ledger]).page(@page).per(@per).order(
       Arel.sql("aasm_state = 'pending' DESC"),
@@ -908,7 +910,7 @@ class AdminController < Admin::BaseController
   def paypal_transfer_process
     @paypal_transfer = PaypalTransfer.find(params[:id])
 
-    render_process_screen
+    render_popover_screen
   end
 
   def wires
@@ -974,7 +976,7 @@ class AdminController < Admin::BaseController
       @approver = User.find_by(id: approval_attempt.whodunnit) if approval_attempt
     end
 
-    render_process_screen
+    render_popover_screen
   end
 
   def wire_lookup
@@ -1003,7 +1005,7 @@ class AdminController < Admin::BaseController
   def wise_transfer_process
     @wise_transfer = WiseTransfer.find(params[:id])
 
-    render_process_screen
+    render_popover_screen
   end
 
   def applications
@@ -1235,7 +1237,7 @@ class AdminController < Admin::BaseController
   def invoice_process
     @invoice = Invoice.find(params[:id])
 
-    render_process_screen
+    render_popover_screen
   end
 
   def invoice_mark_paid
@@ -1319,7 +1321,7 @@ class AdminController < Admin::BaseController
   def google_workspace_process
     @g_suite = GSuite.find(params[:id])
 
-    render_process_screen
+    render_popover_screen
   end
 
   def google_workspace_approve
@@ -1368,7 +1370,7 @@ class AdminController < Admin::BaseController
     @g_suite = GSuite.find(params[:id])
 
     if @g_suite.update(immune_to_revocation: !@g_suite.immune_to_revocation)
-      flash[:success] = "Revocation immunity was successfully updated."
+      flash[:success] = "Revocation immunity updated."
     else
       flash[:error] = "Revocation immunity could not be updated."
     end
@@ -1376,10 +1378,12 @@ class AdminController < Admin::BaseController
   end
 
   def set_event
-    @canonical_transaction = ::CanonicalTransactionService::SetEvent.new(canonical_transaction_id: params[:id], event_id: params[:event_id], user: current_user).run
+    ActiveRecord::Base.transaction do
+      @canonical_transaction = ::CanonicalTransactionService::SetEvent.new(canonical_transaction_id: params[:id], event_id: params[:event_id], user: current_user).run
 
-    safely do
-      ledger = Ledger.find_or_create_by!(primary: true, event_id: params[:event_id])
+      # No organization picked means unmap: a nil ledger removes the primary mapping.
+      event = Event.find_by(id: params[:event_id])
+      ledger = Ledger.find_or_create_by!(primary: true, event:) if event
 
       Ledger::Mapping.map_primary!(ledger:, ledger_item: @canonical_transaction.ledger_item, mapped_by: current_user)
     end
@@ -1401,11 +1405,10 @@ class AdminController < Admin::BaseController
             user: current_user
           ).run
 
-          safely do
-            ledger = Ledger.find_or_create_by!(primary: true, event_id: params[:event_id])
+          event = Event.find_by(id: params[:event_id])
+          ledger = Ledger.find_or_create_by!(primary: true, event:) if event
 
-            Ledger::Mapping.map_primary!(ledger:, ledger_item: @canonical_transaction.ledger_item, mapped_by: current_user)
-          end
+          Ledger::Mapping.map_primary!(ledger:, ledger_item: @canonical_transaction.ledger_item, mapped_by: current_user)
         rescue => e
           return redirect_to ledger_admin_index_path, flash: { error: e.message }
         end
@@ -1607,6 +1610,7 @@ class AdminController < Admin::BaseController
         "receipts.extracted_merchant_name ILIKE :pattern",
         "receipts.extracted_merchant_url ILIKE :pattern",
         "receipts.extracted_merchant_zip_code ILIKE :pattern",
+        "receipts.extracted_invoice_number ILIKE :pattern",
         "receipts.suggested_memo ILIKE :pattern",
       ]
 
@@ -1652,8 +1656,7 @@ class AdminController < Admin::BaseController
     @count = relation.count
     @account_numbers = relation.page(@page).per(@per).order("events.id desc")
     # Including deleted organizations, which `includes(:event)` leaves out.
-    @events_by_id = Event.with_deleted.where(id: @account_numbers.map(&:event_id)).index_by(&:id) if admin_sidebar_layout?
-
+    @events_by_id = Event.with_deleted.where(id: @account_numbers.map(&:event_id)).index_by(&:id)
   end
 
   def email
@@ -1661,10 +1664,27 @@ class AdminController < Admin::BaseController
   end
 
   def email_html
-    @message_id = params[:message_id]
+    message = Ahoy::Message.find(params[:message_id])
+
+    # Emails can contain text written by users, so scripts must not run even when
+    # this page is opened outside of our sandboxed iframe. Popups are only for
+    # links that open in a new tab.
+    #
+    # secure_headers replaces this header when CSP_ENFORCE is on, unless we opt
+    # out. Its own `sandbox` directive isn't an option: while the policy is
+    # report-only, browsers ignore it.
+    opt_out_of_header(:csp)
+    response.set_header("Content-Security-Policy", "sandbox allow-popups allow-popups-to-escape-sandbox")
 
     respond_to do |format|
-      format.html { render html: Ahoy::Message.find(@message_id).html_content.html_safe } # rubocop:disable Rails/OutputSafety
+      format.html do
+        if (html = message.html_content)
+          render html: html.html_safe # rubocop:disable Rails/OutputSafety
+        else
+          # Without an explicit content type, `format.html` would serve this as HTML
+          render plain: message.text_content.to_s, content_type: "text/plain"
+        end
+      end
     end
   end
 
@@ -1715,8 +1735,8 @@ class AdminController < Admin::BaseController
 
   def merchant_memo_check
     merchants = YellowPages::Merchant.merchants
-    # The redesign pages the list, so it only looks up one page's memos.
-    merchants = @merchants = Kaminari.paginate_array(merchants.to_a).page(params[:page]).per(safe_per(50)) if admin_sidebar_layout?
+    # Paged, so it only looks up one page's memos.
+    merchants = @merchants = Kaminari.paginate_array(merchants.to_a).page(params[:page]).per(safe_per(50))
 
     @data = merchants.map do |network_id, merchant|
       {
@@ -1732,7 +1752,12 @@ class AdminController < Admin::BaseController
   def employees
     @page = params[:page] || 1
     @per = safe_per(20)
-    @employees = Employee.all.includes(:event, :entity).page(@page).per(@per).order(
+    @q = params[:q].presence
+
+    relation = Employee.includes(:event, :entity)
+    relation = relation.admin_search(@q) if @q
+
+    @employees = relation.page(@page).per(@per).order(
       Arel.sql("aasm_state = 'onboarding' DESC"),
       "employees.created_at desc"
     )
@@ -1741,7 +1766,12 @@ class AdminController < Admin::BaseController
   def employee_payments
     @page = params[:page] || 1
     @per = safe_per(20)
-    @payments = Employee::Payment.all.page(@page).per(@per)
+    @q = params[:q].presence
+
+    relation = Employee::Payment.all
+    relation = relation.search(@q) if @q
+
+    @payments = relation.page(@page).per(@per)
   end
 
   def my_ip
@@ -1759,16 +1789,13 @@ class AdminController < Admin::BaseController
   end
 
   def active_teenagers_leaderboard
-    return unless admin_sidebar_layout?
-
     @leaderboard = User.admin.map { |user| [user, user.managed_active_teenagers_count] }.sort_by { |_, count| -count }
   end
 
   def new_teenagers_leaderboard
-    @link_creators = User.where(id: Referral::Link.select(:creator_id).map(&:creator_id).uniq).includes(:referral_links)
-    return unless admin_sidebar_layout?
+    link_creators = User.where(id: Referral::Link.select(:creator_id).map(&:creator_id).uniq).includes(:referral_links)
 
-    @leaderboard = @link_creators.map { |user| [user, user.new_teenagers_from_referrals_count] }.sort_by { |_, count| -count }
+    @leaderboard = link_creators.map { |user| [user, user.new_teenagers_from_referrals_count] }.sort_by { |_, count| -count }
   end
 
   def contracts
@@ -1790,10 +1817,21 @@ class AdminController < Admin::BaseController
 
   private
 
-  # In the redesign a transaction is mapped from a popover over the ledger (or
-  # whichever list opened it), so go back to that list, ready for the next
-  # one, instead of leaving it for the full process page. Without the redesign,
-  # or when mapping from the process page itself, stay on the process page.
+  # A search opened from outside HCB (e.g. a browser search engine pointed at
+  # /admin/users?q=%s&quick=true) wants the record, not the list: when it finds
+  # exactly one, go straight to it.
+  def redirect_to_sole_quick_result(relation)
+    return false unless params[:quick] == "true" && params[:q].present? && request.format.html?
+
+    results = relation.first(2)
+    return false unless results.one?
+
+    redirect_to yield(results.first)
+    true
+  end
+
+  # Goes back to the list the mapping popover was opened from, with a toast
+  # linking to the transaction, or stays on the process page if mapped there.
   def redirect_after_mapping(canonical_transaction, error: nil)
     flash[:error] = error if error
 
@@ -1806,13 +1844,13 @@ class AdminController < Admin::BaseController
     list.query = Rack::Utils.build_query(Rack::Utils.parse_query(list.query).except("popover")).presence
     event = canonical_transaction.event
     flash[:success] = event ? "Mapped transaction ##{canonical_transaction.id} to #{event.name}." : "Unmapped transaction ##{canonical_transaction.id}."
+    # Once mapped, lead to the transaction on the organization's dashboard.
+    flash[:success_link] = event ? hcb_code_path(canonical_transaction.local_hcb_code) : process_path
     redirect_to list.to_s
   end
 
-  # The page on this site the request was made from, for admins in the redesign.
+  # The page on this site the request was made from.
   def mapping_popover_origin
-    return unless admin_sidebar_layout?
-
     referrer = url_from(request.referrer)
     URI.parse(referrer) if referrer
   rescue URI::InvalidURIError
@@ -1829,10 +1867,8 @@ class AdminController < Admin::BaseController
   end
 
   # The page's HcbCodes in one query, for `admin_popover_data_for(record,
-  # hcb_codes: @hcb_codes)`. Only the sidebar tables show popovers.
+  # hcb_codes: @hcb_codes)`.
   def admin_popover_hcb_codes(records, &code)
-    return {} unless admin_sidebar_layout?
-
     HcbCode.where(hcb_code: records.map(&code)).index_by(&:hcb_code)
   end
 
@@ -1891,7 +1927,7 @@ class AdminController < Admin::BaseController
     relation = relation.hidden if @hidden == "hidden"
     relation = relation.not_hidden if @hidden == "not_hidden"
     relation = relation.active if @active == "active"
-    relation = relation.inactive if @hidden == "inactive"
+    relation = relation.inactive if @active == "inactive"
     relation = relation.funded if @funded == "funded"
     relation = relation.not_funded if @funded == "not_funded"
     relation = relation.organized_by_hack_clubbers if @organized_by == "hack_clubbers"
@@ -1939,10 +1975,8 @@ class AdminController < Admin::BaseController
     end
   end
 
-  include StaticPagesHelper # for airtable_info
-
   def airtable_task_size(task_name)
-    info = airtable_info[task_name]
+    info = AdminHelper::AIRTABLE_TASKS[task_name]
 
     client = Faraday.new do |c|
       c.response :json
@@ -1970,7 +2004,7 @@ class AdminController < Admin::BaseController
   end
 
   def hackathons_task_size
-    client = Faraday.new(ssl: { verify: false }, request: { open_timeout: 5, timeout: 8 }) do |c|
+    client = Faraday.new(request: { open_timeout: 5, timeout: 8 }) do |c|
       c.response :json
       c.response :raise_error
     end
@@ -1986,89 +2020,32 @@ class AdminController < Admin::BaseController
   end
 
   def pending_task(task_name)
-    @pending_tasks ||= {}
-    @pending_tasks[task_name] ||= begin
-      case task_name
-      when :pending_hackathons_airtable
-        hackathons_task_size
-      when :pending_bank_applications_airtable
-        airtable_task_size :bank_applications
-      when :pending_stickers_airtable
-        airtable_task_size :stickers
-      when :pending_onepassword_airtable
-        airtable_task_size :onepassword
-      when :pending_domains_airtable
-        airtable_task_size :domains
-      when :pending_pvsa_airtable
-        airtable_task_size :pvsa
-      when :pending_theeventhelper_airtable
-        airtable_task_size :theeventhelper
-      when :pending_wire_transfers_airtable
-        airtable_task_size :wire_transfers
-      when :pending_disputed_transactions_airtable
-        airtable_task_size :disputed_transactions
-      when :pending_feedback_airtable
-        airtable_task_size :feedback
-      when :pending_google_workspace_waitlist_airtable
-        airtable_task_size :google_workspace_waitlist
-      when :pending_you_ship_we_ship_airtable
-        airtable_task_size :you_ship_we_ship
-      when :pending_identity_vault_verifications
-        pending_identity_vault_verifications_task_size
-      when :emburse_card_requests
-        EmburseCardRequest.under_review.size
-      when :emburse_transactions
-        EmburseTransaction.under_review.size
-      when :checks
-        # Check.pending.size + Check.unfinished_void.size
-        0
-      when :ach_transfers
-        AchTransfer.pending.size
-      when :negative_events
-        Event.negatives.size
-      when :fee_reimbursements
-        FeeReimbursement.unprocessed.size
-      when :g_suite_accounts
-        GSuiteAccount.under_review.size
-      when :transactions
-        Transaction.needs_action.size
-      when :disbursements
-        Disbursement.pending.size
-      when :organizer_position_deletion_requests
-        OrganizerPositionDeletionRequest.under_review.size
-      else
-        # failed to get task size
-      end
+    case task_name
+    when :pending_hackathons_airtable
+      hackathons_task_size
+    when :pending_bank_applications_airtable
+      airtable_task_size :bank_applications
+    when :pending_stickers_airtable
+      airtable_task_size :stickers
+    when :pending_onepassword_airtable
+      airtable_task_size :onepassword
+    when :pending_domains_airtable
+      airtable_task_size :domains
+    when :pending_pvsa_airtable
+      airtable_task_size :pvsa
+    when :pending_theeventhelper_airtable
+      airtable_task_size :theeventhelper
+    when :pending_disputed_transactions_airtable
+      airtable_task_size :disputed_transactions
+    when :pending_feedback_airtable
+      airtable_task_size :feedback
+    when :pending_google_workspace_waitlist_airtable
+      airtable_task_size :google_workspace_waitlist
+    when :pending_you_ship_we_ship_airtable
+      airtable_task_size :you_ship_we_ship
+    when :pending_identity_vault_verifications
+      pending_identity_vault_verifications_task_size
     end
-
-    @pending_tasks[task_name]
-  end
-
-  def pending_tasks
-    # This method could take upwards of 10 seconds. USE IT SPARINGLY
-    pending_task :pending_hackathons_airtable
-    pending_task :pending_bank_applications_airtable
-    pending_task :pending_stickers_airtable
-    pending_task :pending_onepassword_airtable
-    pending_task :pending_domains_airtable
-    pending_task :pending_pvsa_airtable
-    pending_task :pending_theeventhelper_airtable
-    pending_task :pending_feedback_airtable
-    pending_task :wire_transfers
-    pending_task :paypal_transfers
-    pending_task :disputed_transactions_airtable
-    pending_task :emburse_card_requests
-    pending_task :checks
-    pending_task :ach_transfers
-    pending_task :negative_events
-    pending_task :fee_reimbursements
-    pending_task :emburse_transactions
-    pending_task :g_suite_accounts
-    pending_task :transactions
-    pending_task :disbursements
-    pending_task :organizer_position_deletion_requests
-
-    @pending_tasks
   end
 
   # Bank identifiers we've actually seen transactions for, for the raw

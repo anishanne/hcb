@@ -20,8 +20,8 @@ module SensitiveFields
     rule = visible_if
     model = policy.record_class
 
-    # Every check reaches the rule through apply_r: allowed_to?, authorize!,
-    # and the Pundit facades. Keep the answer for this request.
+    # Every check reaches the rule through apply_r: allowed_to? and
+    # authorize!. Keep the answer for this request.
     policy.prepend(Module.new do
       define_method(:apply_r) do |asked|
         super(asked).tap { |result| SensitiveFields.answers[[record, rule]] = result.value if asked == rule }
@@ -84,10 +84,10 @@ module SensitiveFields
 end
 
 # Every field a policy declares `sensitive`, with the rule it names. Secrets
-# aren't guarded here: models read them for their own methods (like
-# ApiToken#abbreviated), so a read in a view doesn't mean it's shown.
-Rails.autoloaders.main.eager_load_dir(Rails.root.join("app/policies/authz"))
-Authz::ApplicationPolicy.descendants.each do |policy|
+# aren't guarded here: models read them for their own methods, so a read in a
+# view doesn't mean it's shown.
+Rails.autoloaders.main.eager_load_dir(Rails.root.join("app/policies"))
+ApplicationPolicy.descendants.each do |policy|
   inherited = policy.superclass.field_rules
   own = policy.field_rules.reject { |field, rule| inherited[field] == rule || rule.in?(%i[public secret]) }
 

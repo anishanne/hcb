@@ -7,7 +7,7 @@ class AchTransfersController < ApplicationController
   before_action :set_ach_transfer, except: [:new, :create, :validate_routing_number]
   before_action :set_event, only: [:new, :create]
   skip_before_action :signed_in_user, except: [:validate_routing_number]
-  skip_after_action :verify_authorized, only: [:validate_routing_number]
+  skip_verify_authorized only: [:validate_routing_number]
 
   # GET /ach_transfers/1
   def show
@@ -66,7 +66,7 @@ class AchTransfersController < ApplicationController
           receiptable: @ach_transfer.reload_ledger_item # the association was cached as nil while the transfer's pending transaction was being created
         ).run!
       end
-      redirect_to event_transfers_path(@event), flash: { success: "ACH transfer successfully submitted." }
+      redirect_to event_transfers_path(@event), flash: { success: "ACH transfer submitted." }
     else
       render :new, layout: "transfer", status: :unprocessable_content
     end
@@ -139,13 +139,7 @@ class AchTransfersController < ApplicationController
   end
 
   def ach_transfer_params
-    permitted_params = [:routing_number, :account_number, :recipient_email, :bank_name, :recipient_name, :amount_money, :payment_for, :send_email_notification, { file: [] }, :payment_recipient_id, :invoiced_at]
-
-    if admin_signed_in?
-      permitted_params << :scheduled_on
-    end
-
-    @ach_transfer_params ||= scope_payment_recipient!(params.require(:ach_transfer).permit(*permitted_params))
+    @ach_transfer_params ||= scope_payment_recipient!(params.require(:ach_transfer).permit(*policy_for(record: AchTransfer).permitted_attributes))
   end
 
 end

@@ -7,17 +7,16 @@ require "rails_helper"
 RSpec.describe "Admin ledger audit walk-through", type: :request do
   include ActionView::RecordIdentifier
 
-  let(:admin) { create(:user, :make_admin) }
+  let_it_be(:admin) { create(:user, :make_admin) }
   let(:audit) { Admin::LedgerAudit.create!(start: Time.current.beginning_of_week) }
   # HcbCode maps its organization from its transactions after create, so set it afterwards.
-  let(:hcb_code) { create(:hcb_code).tap { |code| code.update_column(:event_id, create(:event).id) } }
+  let_it_be(:hcb_code) { create(:hcb_code).tap { |code| code.update_column(:event_id, create(:event).id) } }
   let(:frame) { { "Turbo-Frame" => dom_id(audit) } }
   let(:page) { Nokogiri::HTML(response.body) }
 
   before do
     session = create(:user_session, user: admin, verified: true, expiration_at: 1.hour.from_now)
     allow_any_instance_of(SessionsHelper).to receive(:find_current_session).and_return(session)
-    Flipper.enable(Admin::SidebarLayout::FLAG, admin)
   end
 
   describe "GET /admin/ledger_audits/:id" do

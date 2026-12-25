@@ -2,8 +2,8 @@
 
 require "rails_helper"
 
-# Some of the actions with their own `rescue Authz::NotAuthorized`. Each
-# answers an Action Policy denial as it answered a Pundit one.
+# Some of the actions with their own `rescue Authz::NotAuthorized`, and how
+# each answers a denial.
 RSpec.describe "Actions that rescue a denial" do
   denying = Class.new(ActionPolicy::Base) do
     authorize :user, allow_nil: true
@@ -14,7 +14,7 @@ RSpec.describe "Actions that rescue a denial" do
   describe EventsController, type: :controller do
     include SessionSupport
 
-    let(:event) { create(:event, is_public: false) }
+    let_it_be(:event) { create(:event, is_public: false) }
 
     before { create_session(create(:user), verified: true) }
 
@@ -100,7 +100,7 @@ RSpec.describe "Actions that rescue a denial" do
   describe AdminController, type: :controller do
     include SessionSupport
 
-    let(:disbursement) { create(:disbursement) }
+    let_it_be(:disbursement) { create(:disbursement) }
 
     before { create_session(create(:user, :make_admin), verified: true) }
 

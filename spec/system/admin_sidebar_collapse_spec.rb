@@ -3,11 +3,10 @@
 require "rails_helper"
 
 RSpec.describe "Collapsing the admin sidebar", type: :system do
-  let(:user) { create(:user, :make_admin) }
+  let_it_be(:user) { create(:user, :make_admin) }
   let(:main) { find("main.admin-app") }
 
   before do
-    Flipper.enable(Admin::SidebarLayout::FLAG, user)
     sign_in(user)
     allow_any_instance_of(AdminController).to receive(:pending_task).and_return(0)
   end

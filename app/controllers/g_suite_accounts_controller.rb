@@ -2,9 +2,9 @@
 
 class GSuiteAccountsController < ApplicationController
   include SetEvent
-  include Admin::SidebarShell
+  include Admin::Shell
 
-  admin_sidebar_shell only: :index
+  admin_shell only: :index
 
   before_action :set_g_suite_account, only: [:edit, :update, :reset_password, :toggle_suspension, :unmanage]
   before_action :set_event_g_suite, only: [:bulk_upload_form, :bulk_upload, :bulk_upload_template]
@@ -20,7 +20,7 @@ class GSuiteAccountsController < ApplicationController
     @g_suite = GSuite.find(params[:g_suite_id])
     @event = @g_suite.event
 
-    authorize! @g_suite, with: Authz::GSuiteAccountPolicy
+    authorize! @g_suite, with: GSuiteAccountPolicy
 
     begin
       GSuiteAccountService::Create.new(
@@ -71,7 +71,7 @@ class GSuiteAccountsController < ApplicationController
     authorize! @g_suite_account
 
     if @g_suite_account.destroy
-      flash[:success] = "Google Workspace account deleted successfully."
+      flash[:success] = "Google Workspace account deleted."
     else
       flash[:error] = "Error while trying to delete Google Workspace account. Please check Google Workspace dashboard for more information."
     end
@@ -99,7 +99,7 @@ class GSuiteAccountsController < ApplicationController
     @event = @g_suite_account.g_suite.event
 
     if @g_suite_account.toggle_suspension!
-      flash[:success] = "#{@g_suite_account.address} has been successfully #{@g_suite_account.suspended? ? 'suspended' : 're-activated'}."
+      flash[:success] = "#{@g_suite_account.address} has been #{@g_suite_account.suspended? ? 'suspended' : 're-activated'}."
       redirect_to event_g_suite_overview_path(event_id: @event.slug)
     else
       flash[:error] = "Something went wrong while trying to #{@g_suite_account.suspended? ? 'suspended' : 're-activate'} #{@g_suite_account.address}."
@@ -193,10 +193,6 @@ class GSuiteAccountsController < ApplicationController
 
   def g_suite_account_params
     params.require(:g_suite_account).permit(:backup_email, :address, :accepted_at, :initial_password, :g_suite_id, :first_name, :last_name)
-  end
-
-  def full_email_address(address, g_suite)
-    "#{address}@#{g_suite.domain}"
   end
 
 end

@@ -6,7 +6,6 @@ RSpec.describe "Sideways scrollbar on wide admin tables", type: :system do
   let(:user) { create(:user, :make_auditor) }
 
   before do
-    Flipper.enable(Admin::SidebarLayout::FLAG, user)
     sign_in(user)
     # The async badges would otherwise call Airtable and other external services
     allow_any_instance_of(AdminController).to receive(:pending_task).and_return(0)
@@ -65,6 +64,9 @@ RSpec.describe "Sideways scrollbar on wide admin tables", type: :system do
     go_back
 
     expect(page).to have_current_path(users_admin_index_path)
+    # The URL changes before Turbo renders the cached page, and the
+    # organizations table has a copy of its own: wait for the users table.
+    expect(page).to have_css(".table-scroll", text: user.email)
     expect(page).to have_css(".table-scrollbar", visible: :all, count: 1)
     execute_script("document.querySelector('.table-scrollbar').scrollLeft = 120")
     expect_scroll_left(".table-scroll", 120)

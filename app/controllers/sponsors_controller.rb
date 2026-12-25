@@ -2,9 +2,9 @@
 
 class SponsorsController < ApplicationController
   include SetEvent
-  include Admin::SidebarShell
+  include Admin::Shell
 
-  admin_sidebar_shell only: :index
+  admin_shell only: :index
 
   before_action :set_sponsor, only: [:show, :edit, :update, :destroy]
   before_action :set_event, only: [:event_index]
@@ -56,7 +56,7 @@ class SponsorsController < ApplicationController
     authorize! @sponsor
 
     if @sponsor.save
-      flash[:success] = "Contact was successfully created."
+      flash[:success] = "Contact created."
       redirect_to @sponsor
     else
       render :new, status: :unprocessable_content
@@ -69,7 +69,7 @@ class SponsorsController < ApplicationController
     authorize! @sponsor
 
     if @sponsor.save
-      flash[:success] = "Contact was successfully updated."
+      flash[:success] = "Contact updated."
       redirect_to @sponsor
     else
       render :edit, status: :unprocessable_content
@@ -81,7 +81,7 @@ class SponsorsController < ApplicationController
     authorize! @sponsor
 
     @sponsor.destroy
-    flash[:success] = "Contact was successfully deleted."
+    flash[:success] = "Contact deleted."
     redirect_to sponsors_path
   end
 
@@ -95,8 +95,7 @@ class SponsorsController < ApplicationController
 
   # Only allow a trusted parameter "white list" through.
   def sponsor_params
-    # see pundit readme for details on permitted_attributes
-    params.require(:sponsor).permit(policy(Sponsor).permitted_attributes)
+    params.require(:sponsor).permit(policy_for(record: Sponsor).permitted_attributes)
   end
 
 end

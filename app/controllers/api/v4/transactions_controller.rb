@@ -5,8 +5,8 @@ module Api
     class TransactionsController < ApplicationController
       include SetEvent
 
-      before_action :set_api_event, only: [:update, :memo_suggestions]
-      skip_after_action :verify_authorized, only: [:missing_receipt]
+      before_action :set_hcb_code, only: [:show, :update, :memo_suggestions]
+      skip_verify_authorized only: [:missing_receipt]
 
       def index
         @event = Event.find_by_public_id(params[:id]) || Event.find_by!(slug: params[:id]) # we don't use set_api_event here because it is passed as id in the url
@@ -48,14 +48,9 @@ module Api
       require_oauth2_scope "ledgers:read", :index
 
       def show
-        @hcb_code = authorize! HcbCode.find_by_public_id!(params[:id])
+        authorize! @hcb_code
 
-        if params[:event_id]
-          set_api_event
-          raise ActiveRecord::RecordNotFound if !@hcb_code.events.include?(@event)
-        else
-          @event = @hcb_code.events.find { |e| e.users.include?(current_user) } || @hcb_code.events.first
-        end
+        @event ||= @hcb_code.events.find { |e| e.users.include?(current_user) } || @hcb_code.events.first
 
         @transaction = resolve_engine(@hcb_code)
       end
@@ -72,7 +67,7 @@ module Api
       require_oauth2_scope "ledgers:read", :missing_receipt
 
       def update
-        @hcb_code = authorize! HcbCode.find_by_public_id!(params[:id])
+        authorize! @hcb_code
 
         ActiveRecord::Base.transaction do
           if params.key? :memo
@@ -90,7 +85,7 @@ module Api
 
             tags.each do |tag|
               authorize! tag, to: :toggle_tag?
-              raise Pundit::NotAuthorizedError unless policy(ledger_item).toggle_tag?(tag)
+              raise Authz::Forbidden unless policy_for(record: ledger_item).toggle_tag?(tag)
             end
 
             ledger_item.tags = tags
@@ -105,14 +100,18 @@ module Api
       require_oauth2_scope "transactions:write", :update
 
       def memo_suggestions
-        @hcb_code = authorize! HcbCode.find_by_public_id!(params[:id]), to: :update?
+        authorize! @hcb_code, to: :update?
+
+        # Suggestions are other transactions' memos on this org. A transaction can
+        # be on several orgs, and update? passes for a member of any one of them.
+        authorize! @event, to: :view_memo_suggestions?
 
         @suggested_memos = ::HcbCodeService::SuggestedMemos.new(hcb_code: @hcb_code, event: @event).run.first(4)
       end
 
       def mark_no_receipt
         @hcb_code = HcbCode.find_by_public_id!(params[:id])
-        authorize! @hcb_code, to: :mark_no_or_lost?, with: Authz::ReceiptablePolicy
+        authorize! @hcb_code, to: :mark_no_or_lost?, with: ReceiptablePolicy
 
         @hcb_code.no_or_lost_receipt!
         render json: { message: "Transaction marked as no/lost receipt" }, status: :ok
@@ -121,6 +120,15 @@ module Api
       require_oauth2_scope "receipts:write", :mark_no_receipt
 
       private
+
+      # When the URL names an organization, the transaction has to be on it.
+      def set_hcb_code
+        @hcb_code = HcbCode.find_by_public_id!(params[:id])
+        return unless params[:event_id]
+
+        set_api_event
+        raise ActiveRecord::RecordNotFound unless @hcb_code.events.include?(@event)
+      end
 
       LEDGER_PENDING_RANK = "(CASE WHEN ledger_items.status = 'pending' THEN 0 ELSE 1 END)"
 

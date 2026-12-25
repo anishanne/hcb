@@ -4,8 +4,7 @@ module Api
   module V4
     class ApplicationController < ActionController::API
       include ActionController::HttpAuthentication::Token::ControllerMethods
-      include Pundit::Authorization
-      include AuthorizationCoexistence
+      include Authorization
       include PublicActivity::StoreController
       include ErrorHandling
       include AdminScopeCheckable
@@ -44,17 +43,13 @@ module Api
         { api_token_id: current_token&.id }
       end
 
-      def pundit_user
-        current_user && ApiAdminContext.new(current_user, current_token, resource: admin_scope_resource)
-      end
-
       # Never nil, so v4 always checks token scopes for staff access.
       def authz_api_access
         Authz::ApiAccess.new(token: current_token, resource: admin_scope_resource)
       end
 
       def authenticate!
-        @current_token = authenticate_with_http_token { |t, _options| ApiToken.find_by(token: t) }
+        @current_token = authenticate_with_http_token { |t, _options| ApiToken.by_token(t) }
         # MCP tokens only work on the MCP server (McpController)
         if @current_token.nil? || !@current_token.accessible? || @current_token.mcp?
           return render json: { error: "invalid_auth" }, status: :unauthorized
@@ -86,13 +81,13 @@ module Api
 
         # restricted tokens shouldn't work on actions without explicit scopes (most of them)
         if required_scopes.empty?
-          raise Pundit::NotAuthorizedError
+          raise Authz::Forbidden
         end
 
         current_scopes = current_token.scopes || []
         has_required_scopes = required_scopes.all? { |scope| current_scopes.include?(scope) }
 
-        raise Pundit::NotAuthorizedError unless has_required_scopes
+        raise Authz::Forbidden unless has_required_scopes
       end
 
       def set_expand

@@ -9,14 +9,10 @@ RSpec.describe AdminController, type: :controller do
   include SessionSupport
   render_views
 
-  before do
-    admin = create(:user, :make_admin)
-    Flipper.enable(Admin::SidebarLayout::FLAG, admin)
-    create_session(admin, verified: true)
-  end
+  before { create_session(create(:user, :make_admin), verified: true) }
 
   describe "#event_process" do
-    let(:event) { create(:event, aasm_state: :approved) }
+    let_it_be(:event) { create(:event, aasm_state: :approved) }
 
     it "renders inside the modal's frame without the admin layout" do
       frame_id = ActionView::RecordIdentifier.dom_id(event, :event_process_frame)
@@ -27,15 +23,6 @@ RSpec.describe AdminController, type: :controller do
       expect(response.body).to include(%(id="#{frame_id}"))
       # The layout's sidebar must not be re-rendered inside the modal.
       expect(response.body).not_to include("HCB Admin")
-    end
-
-    it "keeps the full admin layout for a frame request without the sidebar flag" do
-      Flipper.disable(Admin::SidebarLayout::FLAG)
-      request.headers["Turbo-Frame"] = ActionView::RecordIdentifier.dom_id(event, :event_process_frame)
-      get :event_process, params: { id: event.friendly_id }
-
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include("HCB Admin")
     end
 
     it "renders standalone with the layout, without the modal's close button" do
@@ -49,7 +36,7 @@ RSpec.describe AdminController, type: :controller do
   end
 
   describe "#event_toggle_approved" do
-    let(:event) { create(:event, aasm_state: :pending) }
+    let_it_be(:event) { create(:event, aasm_state: :pending) }
 
     it "returns to the organizations table when it was reviewed from there" do
       request.env["HTTP_REFERER"] = "http://test.host/admin/events?page=3"
@@ -62,15 +49,6 @@ RSpec.describe AdminController, type: :controller do
     end
 
     it "falls back to the standalone page without a referrer" do
-      put :event_toggle_approved, params: { id: event.id }
-
-      expect(response).to redirect_to(event_process_admin_path(event))
-    end
-
-    it "goes to the standalone page without the sidebar flag, as before" do
-      Flipper.disable(Admin::SidebarLayout::FLAG)
-      request.env["HTTP_REFERER"] = "http://test.host/admin/events?page=3"
-
       put :event_toggle_approved, params: { id: event.id }
 
       expect(response).to redirect_to(event_process_admin_path(event))
@@ -93,7 +71,7 @@ RSpec.describe AdminController, type: :controller do
   end
 
   describe "#event_reject" do
-    let(:event) { create(:event, aasm_state: :pending) }
+    let_it_be(:event) { create(:event, aasm_state: :pending) }
 
     it "returns to the organizations table when it was reviewed from there" do
       request.env["HTTP_REFERER"] = "http://test.host/admin/events?q=hack"

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 class EmburseTransactionsController < ApplicationController
-  include Admin::SidebarShell
+  include Admin::Shell
 
-  admin_sidebar_shell only: :index
+  admin_shell only: :index
   before_action :set_emburse_transaction, only: [:edit, :update]
   skip_before_action :signed_in_user
 
@@ -26,14 +26,14 @@ class EmburseTransactionsController < ApplicationController
     result_params = emburse_transaction_params
     result_params[:amount] = result_params[:amount].to_f * 100.0
     if @emburse_transaction.update(result_params)
+      flash[:success] = "Emburse Transaction updated."
+
       if result_params[:amount] > 0 && @emburse_transaction.event.present?
         # it's generally an emburse_transfer
-        flash[:success] = "Emburse Transaction updated."
         flash[:error] = "You should update the Emburse budget now."
         redirect_to event_emburse_cards_overview_path(@emburse_transaction.event.slug)
       else
         # it's generally an emburse_card transaction
-        flash[:success] = "Emburse Transaction successfully updated."
         redirect_to emburse_transactions_path
       end
     else

@@ -2,17 +2,16 @@
 
 require "rails_helper"
 
-# Auditors can browse the redesigned organization screens, but only admins see
+# Auditors can browse the organization screens, but only admins see
 # the controls that approve, reject or create organizations.
 RSpec.describe AdminController, type: :controller do
   include SessionSupport
   render_views
 
-  let(:pending_event) { create(:event, aasm_state: :pending) }
-  let(:approved_event) { create(:event, aasm_state: :approved) }
+  let_it_be(:pending_event) { create(:event, aasm_state: :pending) }
+  let_it_be(:approved_event) { create(:event, aasm_state: :approved) }
 
   before do
-    Flipper.enable(Admin::SidebarLayout::FLAG, user)
     create_session(user, verified: true)
   end
 
@@ -24,7 +23,7 @@ RSpec.describe AdminController, type: :controller do
   end
 
   context "as an auditor" do
-    let(:user) { create(:user, :make_auditor) }
+    let_it_be(:user) { create(:user, :make_auditor) }
 
     it "shows the review modal without approve or reject" do
       get :event_process, params: { id: pending_event.friendly_id }
@@ -59,7 +58,7 @@ RSpec.describe AdminController, type: :controller do
   end
 
   context "as an admin" do
-    let(:user) { create(:user, :make_admin) }
+    let_it_be(:user) { create(:user, :make_admin) }
 
     it "shows approve and reject on a pending organization" do
       get :event_process, params: { id: pending_event.friendly_id }

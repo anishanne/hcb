@@ -2,10 +2,10 @@
 
 class UsersController < ApplicationController
   include TurnstileProtection
-  include Admin::SidebarShell
+  include Admin::Shell
 
   # A user's admin settings and the admin details frames on it.
-  admin_sidebar_shell only: [
+  admin_shell only: [
     :edit_admin, :admin_details, :admin_details_ach_transfers, :admin_details_check_deposits,
     :admin_details_disbursements, :admin_details_emails, :admin_details_emburse_cards, :admin_details_increase_checks,
     :admin_details_invoices, :admin_details_lob_checks, :admin_details_missing_receipts, :admin_details_payments,
@@ -22,22 +22,22 @@ class UsersController < ApplicationController
   # mirrors an unverified target — otherwise the admin is locked out.
   skip_before_action :signed_in_user, only: [:webauthn_options, :unimpersonate]
   skip_before_action :redirect_to_onboarding, only: [:edit, :update, :logout, :unimpersonate]
-  skip_after_action :verify_authorized, only: [:show,
-                                               :revoke_oauth_application,
-                                               :edit_address,
-                                               :edit_payout,
-                                               :impersonate,
-                                               :delete_profile_picture,
-                                               :webauthn_options,
-                                               :logout,
-                                               :unimpersonate,
-                                               :receipt_report,
-                                               :edit_featurepreviews,
-                                               :edit_security,
-                                               :edit_notifications,
-                                               :edit_admin,
-                                               :complete_sms_auth_verification,
-                                               :start_sms_auth_verification]
+  skip_verify_authorized only: [:show,
+                                :revoke_oauth_application,
+                                :edit_address,
+                                :edit_payout,
+                                :impersonate,
+                                :delete_profile_picture,
+                                :webauthn_options,
+                                :logout,
+                                :unimpersonate,
+                                :receipt_report,
+                                :edit_featurepreviews,
+                                :edit_security,
+                                :edit_notifications,
+                                :edit_admin,
+                                :complete_sms_auth_verification,
+                                :start_sms_auth_verification]
   before_action :set_shown_private_feature_previews, only: [:edit, :edit_featurepreviews, :edit_security, :edit_admin]
   before_action :set_user, only: [
     :show, :edit, :edit_address, :edit_payout, :edit_tax, :edit_featurepreviews,
@@ -133,7 +133,18 @@ class UsersController < ApplicationController
   end
 
   def revoke_oauth_application
+    # Found before revoking: `revoke_tokens_and_grants_for` bulk-updates every
+    # token for the app, so the activity is logged once here, not per token.
+    # An app whose tokens are all revoked already (say, a second click) has
+    # nothing left to revoke, so nothing is logged. Expired tokens still count:
+    # they can't be used, but revoking them is still the user cutting off the app.
+    latest_token = current_user.api_tokens.not_revoked.where(application_id: params[:id]).order(created_at: :desc).first
+
     Doorkeeper::Application.revoke_tokens_and_grants_for(params[:id], current_user)
+    # Cutting off the app matters more than the log entry, so a failure to log
+    # is reported rather than raised, and never undoes the revoke.
+    Rails.error.handle { latest_token&.create_revoked_activity(owner: current_user) }
+
     redirect_back_or_to security_user_path(current_user)
   end
 
@@ -142,6 +153,7 @@ class UsersController < ApplicationController
     authorize! token, to: :make_eternal?
 
     if token.update(expires_in: nil)
+      token.create_made_eternal_activity(owner: current_user)
       flash[:success] = "Authorization made eternal."
     else
       flash[:error] = "Failed to make authorization eternal."
@@ -194,8 +206,7 @@ class UsersController < ApplicationController
   end
 
   def edit_security
-    show_impersonated_sessions = auditor_signed_in? || current_session.impersonated?
-    @sessions = show_impersonated_sessions ? @user.user_sessions : @user.user_sessions.not_impersonated
+    @sessions = allowed_to?(:view_impersonated_sessions?, @user) ? @user.user_sessions : @user.user_sessions.not_impersonated
     @sessions = @sessions.not_expired
     oauth_tokens_by_app = @user.api_tokens
                                .where.not(application_id: nil)
@@ -221,6 +232,11 @@ class UsersController < ApplicationController
                         .order(created_at: :desc)
                         .load
 
+    @last_reauthenticated_at = Login.complete.reauthentication
+                                    .where(user_session_id: @sessions.map(&:id) + @expired_sessions.map(&:id))
+                                    .group(:user_session_id)
+                                    .maximum(:created_at)
+
     authorize! @user
   end
 
@@ -245,7 +261,7 @@ class UsersController < ApplicationController
     if @totp.may_mark_verified? && @totp.verify(params[:code], drift_behind: 15, after: @user.totp&.last_used_at)
       @user.totp&.mark_expired!
       @totp.mark_verified!
-      redirect_to security_user_path(@user), flash: { success: "Your time-based OTP has been successfully configured." }
+      redirect_to security_user_path(@user), flash: { success: "Your time-based OTP has been configured." }
     else
       @invalid = true
       render :generate_totp
@@ -277,13 +293,16 @@ class UsersController < ApplicationController
 
   def edit_admin
     authorize! @user
+    # An admin pretending not to be one isn't an auditor, so this renders
+    # outside the admin shell; they only get the toggle to stop pretending.
+    return render :edit_admin_pretending unless allowed_to?(:view_admin_sidebar?, :staff)
 
     @limit = Governance::Admin::Transfer::Limit.find_by(user_id: @user.id)
-    # The redesign shows permissions beside the settings, rather than in the details frame.
-    @permissions_overview = User::PermissionsOverview.new(user: @user) if admin_sidebar_shell?
+    # Permissions show beside the settings, rather than in the details frame.
+    @permissions_overview = User::PermissionsOverview.new(user: @user)
 
     # Admin tables open this in a popover, which only needs its frame.
-    render layout: false if admin_sidebar_shell? && turbo_frame_request?
+    render layout: false if turbo_frame_request?
   end
 
   def audit_log
@@ -293,7 +312,6 @@ class UsersController < ApplicationController
   def admin_details
     authorize! @user
 
-    @permissions_overview = User::PermissionsOverview.new(user: @user)
     @applications = @user.applications.not_archived
   end
 
@@ -427,7 +445,7 @@ class UsersController < ApplicationController
       return unless enforce_sudo_mode # rubocop:disable Style/SoleNestedConditional
     end
 
-    if admin_signed_in?
+    if allowed_to?(:change_admin_settings?, @user)
       if @user.auditor? && params[:user][:running_balance_enabled].present?
         enable_running_balance = params[:user][:running_balance_enabled] == "1"
         if @user.running_balance_enabled? != enable_running_balance
@@ -435,12 +453,14 @@ class UsersController < ApplicationController
         end
       end
 
+      # Only the staff page sends `locked`. Other settings forms leave it out, and
+      # saving one of them must not unlock the account.
       locked = params[:user][:locked] == "1"
-      if @user.locked? != locked
+      if params[:user].key?(:locked) && @user.locked? != locked
         if @user == current_user
           flash[:error] = "As much as you might desire to, you cannot lock yourself out."
           return redirect_to admin_user_path(@user)
-        elsif @user.admin? && !superadmin_signed_in?
+        elsif @user.admin? && !allowed_to?(:lock_admin_accounts?, @user)
           flash[:error] = "Only superadmins can lock or unlock admins."
           return redirect_to admin_user_path(@user)
         elsif locked && @user.superadmin?
@@ -469,7 +489,7 @@ class UsersController < ApplicationController
       end
     end
 
-    if @user.phone_number_changed? && @user.phone_number_update_count(since: 24.hours.ago) >= 2 && !admin_signed_in?
+    if @user.phone_number_changed? && @user.phone_number_update_count(since: 24.hours.ago) >= 2 && !allowed_to?(:skip_phone_change_limit?, @user)
       flash[:error] = "You're updating your phone number too quickly. Contact support at hcb@hackclub.com."
       Rails.error.report Errors::TwilioAbuseError.new("User #{@user.id} is updating their phone number too quickly.")
       return redirect_back_or_to edit_user_path(@user)
@@ -631,15 +651,15 @@ class UsersController < ApplicationController
       }
     end
 
-    if @user == current_user && current_user.admin_override_pretend?
+    if allowed_to?(:change_pretend_is_not_admin?, @user)
       attributes << :pretend_is_not_admin
     end
 
-    if admin_signed_in?
+    if allowed_to?(:change_admin_settings?, @user)
       attributes << :phone_number_verification_bypassed
     end
 
-    if superadmin_signed_in?
+    if allowed_to?(:change_access_level?, @user)
       attributes << :access_level
     end
 

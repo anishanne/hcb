@@ -21,8 +21,9 @@
 #
 # Indexes
 #
-#  index_employee_payments_on_employee_id     (employee_id)
-#  index_employee_payments_on_reviewed_by_id  (reviewed_by_id)
+#  index_employee_payments_on_employee_id                (employee_id)
+#  index_employee_payments_on_payout_type_and_payout_id  (payout_type,payout_id)
+#  index_employee_payments_on_reviewed_by_id             (reviewed_by_id)
 #
 # Foreign Keys
 #
@@ -31,6 +32,9 @@
 class Employee
   class Payment < ApplicationRecord
     include AASM
+
+    include PgSearch::Model
+    pg_search_scope :search_title, against: :title, using: { tsearch: { prefix: true, dictionary: "english" } }
 
     include PublicActivity::Model
     tracked owner: proc{ |controller, record| controller&.current_user }, event_id: proc { |controller, record| record.employee.event.id }, only: [:create]
@@ -45,7 +49,9 @@ class Employee
     has_one :receipt, as: :receiptable
     alias_method :invoice, :receipt
 
-    monetize :amount_cents
+    scope :search, ->(query) { where(id: search_title(query).select(:id)).or(where(employee: Employee.admin_search(query))) }
+
+    monetize :amount_cents, numericality: { greater_than: 0, on: :create }
 
     has_paper_trail
 
@@ -59,7 +65,7 @@ class Employee
       event :mark_approved do
         transitions from: :submitted, to: :approved do
           guard do
-            !event.financially_frozen?
+            !employee.event.financially_frozen?
           end
         end
         after do

@@ -28,7 +28,7 @@ module Admin
       @event_group = Event::Group.find(params[:id])
       @event_group.destroy!
 
-      flash[:success] = "Group successfully deleted"
+      flash[:success] = "Group deleted"
       redirect_to(admin_event_groups_path)
     end
 
@@ -62,7 +62,7 @@ module Admin
         .preload(:user, memberships: :event)
         .order(name: :asc)
 
-      render(layout: !turbo_frame_request?)
+      render_popover_screen
     end
 
     def update_event
